@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "isabela.portella",
+  "area": "Analytics Engineering & dbt",
+  "squad": "Squad DataOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-1488",
+      "epic_key": "PLI-1488",
+      "title": "Modelos Silver/Gold & Catalog Sync Dataplex",
+      "status": "Em andamento",
+      "priority": "P1",
+      "progress_pct": 65,
+      "recommended_bot": "bot_modelagem",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "high"
+    }
+  ]
+}

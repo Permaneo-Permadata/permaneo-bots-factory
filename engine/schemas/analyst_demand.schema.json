@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnalystDemands",
+  "description": "Demandas de um analista sincronizadas do Plane (Jira interno)",
+  "type": "object",
+  "required": ["analyst_slug", "area", "squad", "synced_at", "source", "demands"],
+  "properties": {
+    "analyst_slug": { "type": "string" },
+    "area": { "type": "string" },
+    "squad": { "type": "string", "enum": ["Squad DevOps", "Squad DataOps", "Squad IAOps & MLOps", "Squad Comercial"] },
+    "synced_at": { "type": "string" },
+    "source": { "type": "string" },
+    "demands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "title", "status", "priority", "recommended_bot"],
+        "properties": {
+          "key": { "type": "string" },
+          "epic_key": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "string" },
+          "priority": { "type": "string" },
+          "progress_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "recommended_bot": { "type": "string" },
+          "recommended_llm": { "type": "string" },
+          "recommended_effort": { "type": "string" }
+        }
+      }
+    }
+  }
+}

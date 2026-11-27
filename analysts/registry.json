@@ -1,0 +1,72 @@
+{
+  "schema_version": "2.0.0",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "total_analysts": 8,
+  "analysts": [
+    {
+      "slug": "vinicius.pinheiro",
+      "area": "IAOps, Bots & Arquitetura",
+      "squad": "Squad IAOps & MLOps",
+      "open_demands": 2,
+      "total_demands": 2,
+      "path": "analysts/vinicius.pinheiro"
+    },
+    {
+      "slug": "vinicius.nascimento",
+      "area": "Engenharia de Dados & Governanca",
+      "squad": "Squad DataOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/vinicius.nascimento"
+    },
+    {
+      "slug": "guilherme.pandur",
+      "area": "Infraestrutura GCP, DevOps & Owners",
+      "squad": "Squad DevOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/guilherme.pandur"
+    },
+    {
+      "slug": "claudio.brum",
+      "area": "Engenharia de Dados & Ingestao",
+      "squad": "Squad DataOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/claudio.brum"
+    },
+    {
+      "slug": "isabela.portella",
+      "area": "Analytics Engineering & dbt",
+      "squad": "Squad DataOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/isabela.portella"
+    },
+    {
+      "slug": "lucas.silva",
+      "area": "Engenharia & Automacoes IAOps",
+      "squad": "Squad IAOps & MLOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/lucas.silva"
+    },
+    {
+      "slug": "yuri.nogueira",
+      "area": "DevOps, CI/CD & Host-Ops",
+      "squad": "Squad DevOps",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/yuri.nogueira"
+    },
+    {
+      "slug": "felipe.sousa",
+      "area": "Comercial, Compras & Analytics",
+      "squad": "Squad Comercial",
+      "open_demands": 1,
+      "total_demands": 1,
+      "path": "analysts/felipe.sousa"
+    }
+  ]
+}

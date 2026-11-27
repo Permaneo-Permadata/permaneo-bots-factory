@@ -1,0 +1,107 @@
+version: "2.0.0"
+organization: "Permaneo-Permadata"
+orchestrator:
+  id: "MAIN"
+  llm: "gemini-neon"
+  effort: "high"
+  temperature: 0.3
+  rule: "BOT MAIN orquestra via decision_packet.json e nunca executa trabalho braçal."
+
+squads:
+  Squad DevOps:
+    doc: "DevOps.md"
+    bots:
+      bot_ci_cd:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-ci-quality", llm: "local-python + gemini-flash", effort: "low" }
+          - { id: "sub-cd-serverless", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-cd-vm-pull", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-release-rollback", llm: "gemini-flash", effort: "minimal" }
+      bot_infra:
+        llm: "gemini-hydrogen"
+        effort: "high"
+        subagents:
+          - { id: "sub-terraform-iac", llm: "gemini-hydrogen", effort: "high" }
+          - { id: "sub-vm-hostops", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-docker-runtime", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-ingress-proxy", llm: "gemini-flash", effort: "low" }
+      bot_sec_gov:
+        llm: "gemini-hydrogen"
+        effort: "high"
+        subagents:
+          - { id: "sub-iam-least-priv", llm: "gemini-hydrogen", effort: "high" }
+          - { id: "sub-secrets-cls", llm: "local-python + gemini-flash", effort: "low" }
+          - { id: "sub-iac-audit", llm: "local-python + gemini-flash", effort: "low" }
+      bot_obs_sre:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-vm-collectors", llm: "local-python + gemini-flash", effort: "low" }
+          - { id: "sub-alert-router", llm: "gemini-flash", effort: "low" }
+          - { id: "sub-sre-maintenance", llm: "local-python + gemini-flash", effort: "low" }
+
+  Squad DataOps:
+    doc: "DataOps.md"
+    bots:
+      bot_ingestao:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-batch-extractors", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-streaming-webhooks", llm: "gemini-hydrogen", effort: "high" }
+          - { id: "sub-sync-backfill", llm: "gemini-flash", effort: "minimal" }
+      bot_orquestracao:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-dag-builder", llm: "gemini-flash", effort: "low" }
+          - { id: "sub-dag-validator", llm: "local-python", effort: "none" }
+          - { id: "sub-sla-triage", llm: "gemini-flash", effort: "low" }
+      bot_modelagem:
+        llm: "gemini-hydrogen"
+        effort: "high"
+        subagents:
+          - { id: "sub-dbt-architect", llm: "gemini-hydrogen", effort: "high" }
+          - { id: "sub-gov-enforcer", llm: "local-python + gemini-flash", effort: "low" }
+          - { id: "sub-catalog-lineage", llm: "gemini-flash", effort: "low" }
+      bot_bi_paridade:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-bi-sync-parity", llm: "local-python + gemini-hydrogen", effort: "medium" }
+          - { id: "sub-bi-ui-ux", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-bi-qa-e2e", llm: "local-python + gemini-flash", effort: "low" }
+
+  Squad IAOps & MLOps:
+    doc: "IAOps.md"
+    bots:
+      bot_agent_eng:
+        llm: "gemini-hydrogen"
+        effort: "high"
+        subagents:
+          - { id: "sub-agent-builder", llm: "gemini-hydrogen", effort: "high" }
+          - { id: "sub-prompt-architect", llm: "gemini-neon", effort: "high" }
+          - { id: "sub-rag-nucleo", llm: "gemini-hydrogen", effort: "high" }
+      bot_finops_routing:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-llm-router", llm: "local-python + gemini-flash", effort: "low" }
+          - { id: "sub-budget-ledger", llm: "local-python", effort: "none" }
+          - { id: "sub-token-optimizer", llm: "gemini-flash", effort: "low" }
+      bot_evals_qa:
+        llm: "gemini-hydrogen"
+        effort: "medium"
+        subagents:
+          - { id: "sub-golden-evals", llm: "local-python + gemini-hydrogen", effort: "medium" }
+          - { id: "sub-guardrail-ast", llm: "local-python", effort: "none" }
+          - { id: "sub-redteam-drift", llm: "gemini-hydrogen", effort: "medium" }
+      bot_itsm_docs:
+        llm: "gemini-flash"
+        effort: "low"
+        subagents:
+          - { id: "sub-jira-plane-sync", llm: "local-python + gemini-flash", effort: "minimal" }
+          - { id: "sub-pr-reviewer", llm: "gemini-hydrogen", effort: "medium" }
+          - { id: "sub-docs-handoff", llm: "gemini-flash", effort: "low" }

@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "felipe.sousa",
+  "area": "Comercial, Compras & Analytics",
+  "squad": "Squad Comercial",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-921",
+      "epic_key": "PLI-1187",
+      "title": "Agente Comercial Hotmart & Funil Perpétuo",
+      "status": "Em andamento",
+      "priority": "P1",
+      "progress_pct": 85,
+      "recommended_bot": "BOT_COMERCIAL_SQUAD",
+      "recommended_llm": "gemini-flash",
+      "recommended_effort": "low"
+    }
+  ]
+}

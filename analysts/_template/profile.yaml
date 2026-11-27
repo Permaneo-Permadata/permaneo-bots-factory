@@ -1,0 +1,7 @@
+analyst_slug: "<nome.sobrenome>"
+area: "<Area de Atuacao>"
+default_squad: "<Squad DevOps | Squad DataOps | Squad IAOps & MLOps | Squad Comercial>"
+global_instructions: "../../global_instructions/SQUADS_CATALOG.yaml"
+plane_integration:
+  source: "plane-internal"
+  synced_at: "TEMPLATE"

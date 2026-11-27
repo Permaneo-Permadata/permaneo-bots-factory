@@ -1,0 +1,57 @@
+version: "2.0.0"
+name: "Permaneo N0-First Autonomous Pipeline"
+principle: "Scripts determinísticos N0 executam e validam cada etapa; agentes LLM (N1-N5) apenas tomam decisões sobre o decision_packet.json."
+
+stages:
+  - id: "S1_LINT_QUALITY"
+    name: "Qualidade Sintática & Linting"
+    executor: "N0"
+    command: ["python", "-m", "ruff", "check", "."]
+    decision_on_fail:
+      target_bot: "bot_ci_cd"
+      subagent: "sub-ci-quality"
+      llm: "gemini-flash"
+      effort: "low"
+      action: "CORRIGIR"
+    timeout_seconds: 30
+
+  - id: "S2_INTEGRITY_TESTS"
+    name: "Testes de Integridade, Contratos & Engine"
+    executor: "N0"
+    command: ["python", "-m", "pytest", "tests/", "-q"]
+    decision_on_fail:
+      target_bot: "bot_evals_qa"
+      subagent: "sub-guardrail-ast"
+      llm: "gemini-hydrogen"
+      effort: "medium"
+      action: "CORRIGIR"
+    timeout_seconds: 60
+
+  - id: "S3_SYNC_ANALYSTS"
+    name: "Sincronização de Demandas por Analista (Plane / Jira Interno)"
+    executor: "N0"
+    command: ["python", "engine/sync_analysts_from_plane.py", "--mode", "auto"]
+    decision_on_fail:
+      target_bot: "bot_itsm_docs"
+      subagent: "sub-jira-plane-sync"
+      llm: "gemini-flash"
+      effort: "minimal"
+      action: "ESCALAR"
+    timeout_seconds: 30
+
+  - id: "S4_CONTEXT_PACK"
+    name: "Geração de Pacote Enxuto de Contexto (Token Saver)"
+    executor: "N0"
+    command: ["python", "engine/context_pack.py"]
+    decision_on_fail:
+      target_bot: "bot_finops_routing"
+      subagent: "sub-token-optimizer"
+      llm: "gemini-flash"
+      effort: "low"
+      action: "CORRIGIR"
+    timeout_seconds: 20
+
+thresholds:
+  min_n0_autonomy_pct: 50.0
+  max_failed_stages_for_proceed: 0
+  hard_abort_on_secret_leak: true

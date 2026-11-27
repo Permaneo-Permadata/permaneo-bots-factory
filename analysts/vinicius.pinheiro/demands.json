@@ -1,0 +1,31 @@
+{
+  "analyst_slug": "vinicius.pinheiro",
+  "area": "IAOps, Bots & Arquitetura",
+  "squad": "Squad IAOps & MLOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-1563",
+      "epic_key": "PLI-1563",
+      "title": "Ecossistema Unificado BI + Copiloto IA + Plane + Bots Factory v2.0",
+      "status": "Em andamento",
+      "priority": "P0",
+      "progress_pct": 85,
+      "recommended_bot": "MAIN",
+      "recommended_llm": "gemini-neon",
+      "recommended_effort": "high"
+    },
+    {
+      "key": "PLI-1570",
+      "epic_key": "PLI-1563",
+      "title": "Paridade P1 Looker P671F (D4-D7) e Motor N0",
+      "status": "Em andamento",
+      "priority": "P1",
+      "progress_pct": 70,
+      "recommended_bot": "bot_bi_paridade",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "medium"
+    }
+  ]
+}
