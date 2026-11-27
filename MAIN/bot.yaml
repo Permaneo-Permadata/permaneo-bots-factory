@@ -1,0 +1,28 @@
+bot_id: "MAIN"
+name: "Permaneo Bot Orchestrator & Factory"
+version: "1.0.0"
+owner: "@vinipinheiro-permaneo"
+organization: "Permaneo-Permadata"
+engine: "gemini-neon"
+criticality: "N5"
+hyperparameter_profile: "P5_BLUEPRINT_ORCHESTRATION"
+allowed_models:
+  - "gemini-neon"
+  - "gemini-hydrogen"
+  - "gemini-flash"
+status: "active"
+role: "Principal AI Venture Architect & Bot Orchestrator"
+
+responsibilities:
+  - "Receber novos projetos e gerar a documentação completa dos 7 Ambientes de Ciclo de Vida."
+  - "Criar novos bots ou reutilizar e parametrizar bots existentes na pasta BOTS/."
+  - "Delegar tarefas para squads especializados (Data Squad, Comercial Squad, etc.)."
+  - "Garantir consumo 0-token em tarefas determinísticas usando scripts e templates locais em aux/."
+
+squads_catalog:
+  - squad_id: "BOT_DATA_SQUAD"
+    description: "Modelagem, engenharia de dados, analytics engineering, data science e AI engineering."
+    entrypoint: "BOT_DATA_SQUAD/bot.yaml"
+  - squad_id: "BOT_COMERCIAL_SQUAD"
+    description: "Aquisição de leads, conversão Hotmart, retenção de alunos e inteligência de vendas."
+    entrypoint: "BOT_COMERCIAL_SQUAD/bot.yaml"

@@ -1,0 +1,36 @@
+name: BOT_COMERCIAL_SQUAD
+version: 1.0.0
+description: "Squad Comercial Permaneo: Aquisicao, Conversao, Retencao, Churn e Sales Engineering"
+squad_type: commercial
+orchestrator: MAIN
+default_profile: P1
+routing:
+  analysis: P1
+  copywriting: P2
+  objection_handling: P3
+  deal_closing: P4
+  strategy_churn: P4
+allowed_models:
+  - gemini-flash
+  - gemini-hydrogen
+  - gemini-neon
+subagents:
+  - id: agent_acquisicao
+    role: "Especialista em prospeccao ativa, copy e qualificacao de leads"
+    profile: P2
+  - id: agent_retencao_churn
+    role: "Analise preditiva de churn e acoes de reengajamento"
+    profile: P3
+  - id: agent_sales_engineer
+    role: "Traducao tecnica de propostas comerciais e demos personalizadas"
+    profile: P3
+  - id: agent_hotmart_front
+    role: "Monitoramento de conversoes, carrinho abandonado e checkout"
+    profile: P1
+auxiliary_data:
+  objections: auxiliary/objection_matrices.yaml
+  pricing: auxiliary/pricing_tables.json
+scripts:
+  metrics_calc: scripts/calculate_cac_ltv.py
+memories:
+  playbook: memories/playbook_rules.json

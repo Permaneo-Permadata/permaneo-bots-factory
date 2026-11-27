@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BotManifest",
+  "type": "object",
+  "required": [
+    "bot_id",
+    "name",
+    "version",
+    "owner",
+    "organization",
+    "engine",
+    "criticality",
+    "hyperparameter_profile",
+    "status",
+    "role",
+    "responsibilities"
+  ],
+  "properties": {
+    "bot_id": { "type": "string" },
+    "name": { "type": "string" },
+    "version": { "type": "string" },
+    "owner": { "type": "string" },
+    "organization": { "type": "string" },
+    "engine": {
+      "type": "string",
+      "enum": ["gemini-flash", "gemini-hydrogen", "gemini-neon", "local_script_0_tokens"]
+    },
+    "criticality": {
+      "type": "string",
+      "enum": ["N0", "N1", "N2", "N3", "N4", "N5"]
+    },
+    "hyperparameter_profile": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["active", "in_design", "deprecated"]
+    },
+    "role": { "type": "string" },
+    "responsibilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

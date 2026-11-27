@@ -1,0 +1,60 @@
+version: 1
+allowed_models:
+  - gemini-flash
+  - gemini-hydrogen
+  - gemini-neon
+
+allowed_efforts:
+  - minimal
+  - low
+  - medium
+  - high
+
+profiles:
+  P0_DETERMINISTIC_SCRIPT:
+    model: null
+    effort: null
+    temperature: 0.0
+    top_p: 1.0
+    max_output_tokens: null
+    description: "Execução determinística local via Python/Bash. Custo zero de tokens."
+
+  P1_FAST_CLASSIFICATION:
+    model: gemini-flash
+    effort: minimal
+    temperature: 0.1
+    top_p: 0.8
+    max_output_tokens: 1024
+    description: "Triagem rápida, extração de entidades e categorização de chamados."
+
+  P2_OPERATIONAL_AGENT:
+    model: gemini-flash
+    effort: low
+    temperature: 0.2
+    top_p: 0.85
+    max_output_tokens: 4096
+    description: "Agentes operacionais de atendimento, consultas SQL e geração de relatórios."
+
+  P3_ANALYTICAL_REASONING:
+    model: gemini-hydrogen
+    effort: medium
+    temperature: 0.2
+    top_p: 0.9
+    max_output_tokens: 8192
+    description: "Raciocínio intermediário, modelagem analítica dbt e análise de anomalias."
+
+  P4_DEEP_ENGINEERING:
+    model: gemini-hydrogen
+    effort: high
+    temperature: 0.1
+    top_p: 0.95
+    max_output_tokens: 8192
+    description: "Refatoração de pipelines, conciliação contábil/financeira e reconciliação de dados."
+
+  P5_BLUEPRINT_ORCHESTRATION:
+    model: gemini-neon
+    effort: high
+    temperature: 0.15
+    top_p: 0.95
+    max_output_tokens: 16384
+    description: "Orquestração do bot MAIN: criação de bots, blueprints dos 7 ambientes e decomposição de squads."

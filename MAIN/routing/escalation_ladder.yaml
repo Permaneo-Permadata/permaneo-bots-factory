@@ -1,0 +1,9 @@
+version: 1
+max_attempts: 3
+stop_on_repeated_error: true
+identical_error_threshold: 2
+
+strategy:
+  step_1: "Aumentar reasoning effort dentro do mesmo modelo (ex: minimal -> low -> medium -> high)."
+  step_2: "Apenas se o esforço máximo falhar, escalar para o modelo imediatamente superior na matriz."
+  step_3: "Se persistir erro após 3 tentativas com modelos superiores, acionar circuito de fail-high e notificar engenheiro humano."

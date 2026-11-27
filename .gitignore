@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Segredos, chaves e credenciais (POL-SEGREDOS)
+.env*
+!*.env.example
+*.pem
+*.key
+*.p12
+*.json_secret
+credentials*.json
+service_account*.json
+
+# Logs e arquivos locais temporarios
+*.log
+*.sqlite
+*.tmp
+.DS_Store
+Thumbs.db

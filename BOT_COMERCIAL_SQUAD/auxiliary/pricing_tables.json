@@ -1,0 +1,28 @@
+{
+  "updated_at": "2026-11-26",
+  "plans": [
+    {
+      "name": "IAOps Starter",
+      "target": "Startups / Equipes enxutas",
+      "price_monthly_brl": 4500.0,
+      "features": ["Até 3 agentes IAOps", "Monitoramento diário de pipelines", "Suporte assíncrono via Jira"]
+    },
+    {
+      "name": "IAOps Professional",
+      "target": "Médias empresas / Dados críticos",
+      "price_monthly_brl": 9800.0,
+      "features": ["Squad Completo de Dados", "Governança dbt + Airflow", "SLA de resposta 2h", "Relatórios semanais de telemetria"]
+    },
+    {
+      "name": "Enterprise Custom",
+      "target": "Grandes operações corporativas",
+      "price_monthly_brl": 24000.0,
+      "features": ["Infraestrutura dedicada", "Consultoria de arquitetura contínua", "SLA 15min", "Agentes customizados ilimitados"]
+    }
+  ],
+  "discounts_policy": {
+    "annual_prepayment_percent": 15,
+    "max_authorized_ad_hoc_percent": 5,
+    "requires_c_level_approval_above_percent": 10
+  }
+}

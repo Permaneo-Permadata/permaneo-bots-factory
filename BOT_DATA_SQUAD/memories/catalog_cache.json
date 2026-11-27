@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "last_synced": "2026-11-26T15:00:00Z",
+  "datasets": [
+    "permadata-prod-488619.marts_analytics",
+    "permadata-prod-488619.gold_hotmart",
+    "permadata-prod-488619.iaops_telemetria",
+    "permadata-455520.analytics_universo_subido"
+  ]
+}

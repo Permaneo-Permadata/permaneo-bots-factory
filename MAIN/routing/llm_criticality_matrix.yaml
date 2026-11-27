@@ -1,0 +1,40 @@
+version: 1
+matrix_name: "Permaneo Bots Routing Matrix"
+primary_provider: "google-gemini"
+
+levels:
+  - level: "N0"
+    engine: "local_script_0_tokens"
+    profile: "P0_DETERMINISTIC_SCRIPT"
+    description: "Regras estáticas, validações de schema, renderização de templates e sanitização regex."
+    fallback: null
+
+  - level: "N1"
+    engine: "gemini-flash"
+    profile: "P1_FAST_CLASSIFICATION"
+    description: "Extração de texto, parsing de logs, formatação simples e roteamento inicial de mensagens."
+    fallback: "N2"
+
+  - level: "N2"
+    engine: "gemini-flash"
+    profile: "P2_OPERATIONAL_AGENT"
+    description: "Execução operacional dos squads: consultas analíticas, respostas ao usuário e suporte."
+    fallback: "N3"
+
+  - level: "N3"
+    engine: "gemini-hydrogen"
+    profile: "P3_ANALYTICAL_REASONING"
+    description: "Análise de churn, diagnósticos de anomalias em pipelines e geração de testes."
+    fallback: "N4"
+
+  - level: "N4"
+    engine: "gemini-hydrogen"
+    profile: "P4_DEEP_ENGINEERING"
+    description: "Engenharia de dados pesada, reconciliações financeiras Hotmart e otimização dbt."
+    fallback: "N5"
+
+  - level: "N5"
+    engine: "gemini-neon"
+    profile: "P5_BLUEPRINT_ORCHESTRATION"
+    description: "Arquiteto-chefe MAIN: blueprint dos 7 ambientes, criação de bots, squads e auditoria sistêmica."
+    fallback: null

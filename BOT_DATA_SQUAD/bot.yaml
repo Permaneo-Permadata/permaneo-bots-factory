@@ -1,0 +1,30 @@
+bot_id: "BOT_DATA_SQUAD"
+name: "Permaneo Data Squad"
+version: "1.0.0"
+owner: "@vinipinheiro-permaneo"
+organization: "Permaneo-Permadata"
+engine: "gemini-hydrogen"
+criticality: "N4"
+hyperparameter_profile: "P4_DEEP_ENGINEERING"
+allowed_models:
+  - "gemini-hydrogen"
+  - "gemini-flash"
+  - "gemini-neon"
+status: "active"
+role: "Integrated Data Architecture & Engineering Squad"
+
+responsibilities:
+  - "Modelagem dimensional de dados no BigQuery (Star Schema / Kimball)."
+  - "Desenvolvimento e governança de modelos dbt (dbt_project)."
+  - "Operação e monitoramento de pipelines Airflow e Cloud Functions."
+  - "Integração analítica com Data Science e AI Engineering via iaops_nucleo."
+
+squad_roles:
+  - role: "Data Architect"
+    focus: "Modelagem dimensional, schemas canônicos e contratos de dados."
+  - role: "Data Engineer"
+    focus: "Ingestão, pipelines Airflow e Cloud Functions, orquestração BQ."
+  - role: "Analytics Engineer"
+    focus: "Modelos dbt, testes de unicidade, documentação e marts analíticos."
+  - role: "Data Scientist / AI Engineer"
+    focus: "Feature stores, modelos preditivos, embeddings e integração vetorial."

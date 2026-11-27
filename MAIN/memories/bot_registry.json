@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-11-26T15:00:00Z",
+  "bots": {
+    "MAIN": {
+      "name": "Permaneo Bot Orchestrator & Factory",
+      "path": "MAIN",
+      "engine": "gemini-neon",
+      "criticality": "N5",
+      "status": "active"
+    },
+    "BOT_DATA_SQUAD": {
+      "name": "Permaneo Data Squad",
+      "path": "BOT_DATA_SQUAD",
+      "engine": "gemini-hydrogen",
+      "criticality": "N4",
+      "status": "active"
+    },
+    "BOT_COMERCIAL_SQUAD": {
+      "name": "Permaneo Commercial Squad",
+      "path": "BOT_COMERCIAL_SQUAD",
+      "engine": "gemini-flash",
+      "criticality": "N2",
+      "status": "active"
+    }
+  }
+}

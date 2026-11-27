@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "id": "RULE-COM-01",
+      "name": "Isolamento de Variáveis Obrigatório",
+      "description": "Nenhum preço ou proposta comercial pode ser emitido sem a coleta prévia do faturamento estimado, tamanho da equipe e stack atual do prospect.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "RULE-COM-02",
+      "name": "Ditadura de CTAs Fechados",
+      "description": "Toda mensagem comercial enviada pelo squad deve terminar obrigatoriamente com uma pergunta de múltipla escolha ou binária (sim/não / opção A ou B).",
+      "severity": "HIGH"
+    },
+    {
+      "id": "RULE-COM-03",
+      "name": "Teto de Descontos",
+      "description": "Descontos acima de 5% exigem aprovação manual de C-level documentada no Jira.",
+      "severity": "CRITICAL"
+    }
+  ]
+}

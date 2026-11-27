@@ -1,0 +1,17 @@
+version: "1.0"
+objections:
+  preco_elevado:
+    archetype: "James Cético / Orçamento Restrito"
+    principle: "Ellen Langer / Custo da Inação"
+    canned_response: "Compreendo perfeitamente a cautela com o fluxo de caixa. De fato, investir em governança de dados parece um custo adicional se olharmos isoladamente. No entanto, o custo de decisões tomadas sobre bases de dados inconsistentes ou pipelines quebrados costuma superar o valor da nossa consultoria já no primeiro mês de operação. Você prefere avaliar uma implantação faseada começando apenas pelos dados mais críticos?"
+    cta_closed: "Podemos iniciar pela Fase 1 em escopo reduzido para validar o ROI?"
+  falta_de_tempo:
+    archetype: "Executivo Sobrecarregado"
+    principle: "Economia de Esforço"
+    canned_response: "Esse é exatamente o motivo pelo qual nossos bots e squads foram desenhados: nossa equipe e infraestrutura assumem 90% da carga operacional e técnica, demandando de vocês apenas 30 minutos semanais para homologação dos sprints."
+    cta_closed: "30 minutos na próxima quinta seriam viáveis para avaliarmos o diagnóstico inicial?"
+  ja_temos_equipe_interna:
+    archetype: "Proteção de Território"
+    principle: "Aceleração e Multiplicação de Força"
+    canned_response: "Excelente! Nosso objetivo nunca é substituir a equipe interna, mas sim empoderá-la com automações dbt, Airflow e agentes IAOps, eliminando o trabalho braçal e liberando seus engenheiros para focar no core business."
+    cta_closed: "Faria sentido fazermos uma sessão técnica com seu Head de Dados para demonstrar o ganho de produtividade?"
