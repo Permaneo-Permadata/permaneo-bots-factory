@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Permaneo — Ecossistema AI Agents & Operações (Excalidraw Interativo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sketch: 'Patrick Hand', 'Caveat', cursive, sans-serif;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --bg-canvas: #ffffff;
+      --grid-dot: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      font-family: var(--font-ui);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-sketch {
+      font-family: var(--font-sketch);
+      letter-spacing: 0.01em;
+    }
+
+    .font-mono-code {
+      font-family: var(--font-mono);
+    }
+
+    .sketch-canvas-bg {
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, var(--grid-dot) 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+    }
+
+    .sketch-shadow {
+      filter: drop-shadow(1.5px 2px 0px rgba(15, 23, 42, 0.07));
+    }
+
+    .node-interactive {
+      cursor: pointer;
+      transition: opacity 160ms ease, filter 140ms ease;
+    }
+
+    .node-interactive:hover {
+      filter: drop-shadow(0px 4px 10px rgba(15, 23, 42, 0.16));
+    }
+
+    .node-selected .sketch-outline {
+      stroke: #1d4ed8 !important;
+      stroke-width: 3 !important;
+    }
+
+    .node-dimmed {
+      opacity: 0.18;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
+  </style>
+</head>
+<body class="sketch-canvas-bg text-slate-900">
+  <div id="app" class="relative w-full h-full flex flex-col overflow-hidden">
+    <!-- Top Floating Toolbar -->
+    <header class="z-20 pointer-events-none fixed top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: View Filters + LLM Highlight Pills -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl p-1.5">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-white">
+            Ecossistema Completo
+          </button>
+          <button data-filter="devops" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-700 hover:bg-slate-100">
+            Squad DevOps
+          </button>
+          <button data-filter="dataops" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-700 hover:bg-slate-100">
+            Squad DataOps
+          </button>
+          <button data-filter="iaops" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-700 hover:bg-slate-100">
+            Squad IAOps &amp; MLOps
+          </button>
+          <button data-filter="finops" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-700 hover:bg-slate-100">
+            Matriz N0–N5 &amp; Effort
+          </button>
+        </div>
+
+        <!-- Highlight by LLM Engine -->
+        <div class="flex items-center gap-1 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl p-1.5">
+          <span class="text-[11px] font-bold text-slate-400 uppercase px-1.5">Destacar LLM:</span>
+          <button data-llm="all" class="llm-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-white transition">Todos</button>
+          <button data-llm="python" class="llm-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-emerald-900 bg-emerald-100/80 hover:bg-emerald-200 transition">N0 Python</button>
+          <button data-llm="flash" class="llm-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-sky-900 bg-sky-100/80 hover:bg-sky-200 transition">N1/N2 Flash</button>
+          <button data-llm="hydrogen" class="llm-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-amber-900 bg-amber-100/80 hover:bg-amber-200 transition">N3/N4 Hydrogen</button>
+          <button data-llm="neon" class="llm-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-900 bg-rose-100/80 hover:bg-rose-200 transition">N5 Neon</button>
+        </div>
+      </div>
+
+      <!-- Right: Export & Zoom Controls -->
+      <div class="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl p-1.5">
+        <button id="btn-copy-excalidraw" title="Copiar JSON compatível com Excalidraw" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-800 transition">
+          Copiar JSON
+        </button>
+        <button id="btn-dl-excalidraw" title="Baixar arquivo .excalidraw completo" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
+          .excalidraw
+        </button>
+        <button id="btn-dl-svg" title="Baixar SVG vetorial" class="px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+          SVG
+        </button>
+        <button id="btn-dl-png" title="Baixar PNG 2x" class="px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+          PNG
+        </button>
+        <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+        <button id="btn-zoom-out" title="Diminuir zoom (-)" class="w-7 h-7 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-center">-</button>
+        <button id="btn-zoom-reset" title="Resetar zoom (100%)" class="px-1.5 h-7 rounded-lg text-xs font-mono font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-center">80%</button>
+        <button id="btn-zoom-in" title="Aumentar zoom (+)" class="w-7 h-7 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-center">+</button>
+        <button id="btn-zoom-fit" title="Enquadrar diagrama inteiro na tela" class="px-2.5 h-7 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Fit</button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="z-40 fixed top-16 left-1/2 -translate-x-1/2 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg">
+      Notificação
+    </div>
+
+    <!-- Interactive Pan/Zoom Canvas -->
+    <main id="canvas-viewport" class="relative flex-1 w-full h-full overflow-hidden cursor-grab active:cursor-grabbing">
+      <div id="canvas-world" class="origin-top-left will-change-transform">
+        <svg id="ecosystem-svg" xmlns="http://www.w3.org/2000/svg" class="block overflow-visible"></svg>
+      </div>
+    </main>
+
+    <!-- Bottom Legend Bar -->
+    <footer class="z-20 pointer-events-none fixed bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+      <div class="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl px-3 py-1.5 flex flex-wrap items-center gap-3">
+        <span class="font-bold text-slate-900">Permaneo OS</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#bbf7d0] border border-slate-700 inline-block"></span> N0 Python (0-token)</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#bae6fd] border border-slate-700 inline-block"></span> N1/N2 Flash (min/low)</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#fde68a] border border-slate-700 inline-block"></span> N3/N4 Hydrogen (med/high)</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#fecdd3] border border-slate-700 inline-block"></span> N5 Neon (high)</span>
+        <span class="text-slate-300">|</span>
+        <span>Arraste · Scroll no cursor p/ zoom · Clique em qualquer Bot/Subagent p/ abrir specs</span>
+      </div>
+      <div class="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm rounded-2xl px-3 py-1.5 font-mono text-[11px] text-slate-700">
+        3 Squads · 12 Bots · 38 Subagents · 40% N0 | 30% Flash | 25% Hydrogen | 5% Neon
+      </div>
+    </footer>
+
+    <!-- Inspector Drawer (Right Side) -->
+    <aside id="inspector-drawer" class="z-30 fixed top-16 right-3 bottom-12 w-full max-w-md bg-white/98 backdrop-blur-lg border border-slate-200 shadow-2xl rounded-3xl p-5 flex flex-col justify-between translate-x-[115%] transition-transform duration-200 ease-out">
+      <div class="overflow-y-auto pr-1 space-y-4">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span id="drawer-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 mb-1">
+              Squad · Tier
+            </span>
+            <h2 id="drawer-title" class="text-xl font-bold text-slate-900 leading-snug">Título</h2>
+            <p id="drawer-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">Subtítulo</p>
+          </div>
+          <button id="btn-close-drawer" aria-label="Fechar painel" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Hyperparameters Grid -->
+        <div id="drawer-hyper-section" class="hidden grid grid-cols-2 gap-2">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Modelo LLM</div>
+            <div id="drawer-llm" class="text-xs font-mono font-bold text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Effort</div>
+            <div id="drawer-effort" class="text-xs font-mono font-bold text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Criticidade / Perfil</div>
+            <div id="drawer-tier" class="text-xs font-mono font-bold text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Temperatura</div>
+            <div id="drawer-temp" class="text-xs font-mono font-bold text-slate-900 mt-0.5">-</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Responsabilidade Atômica &amp; Papel</h3>
+          <p id="drawer-description" class="text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5"></p>
+        </div>
+
+        <div id="drawer-repos-section" class="hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Repositórios &amp; Artefatos Reais</h3>
+          <div id="drawer-repos-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="drawer-subagents-section" class="hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Subagents Vinculados (clique p/ inspecionar)</h3>
+          <div id="drawer-subagents-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
+          <div class="font-bold">Regra de Ouro de Performance</div>
+          <div id="drawer-rule-text" class="leading-relaxed text-amber-900"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="btn-copy-node-spec" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          Copiar Especificação Completa (YAML/MD)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PERMANEO ECOSYSTEM DATA MODEL — GROUNDED IN REAL REPOSITORIES
+     * Includes: Level (N0-N5), Profile (P0-P5), LLM, Effort, Temp, Repos,
+     * Full Delivery Lifecycle (QA/UX -> Homologation -> Deploy -> Obs & Lineage)
+     * =========================================================================
+     */
+    const TIER_STYLES = {
+      python:   { bg: "#bbf7d0", stroke: "#166534", text: "#14532d", label: "N0 · Python 0-Token" },
+      flash:    { bg: "#bae6fd", stroke: "#075985", text: "#0c4a6e", label: "N1/N2 · Gemini Flash" },
+      hydrogen: { bg: "#fde68a", stroke: "#92400e", text: "#78350f", label: "N3/N4 · Gemini Hydrogen" },
+      neon:     { bg: "#fecdd3", stroke: "#9f1239", text: "#881337", label: "N5 · Gemini Neon" }
+    };
+
+    const ECOSYSTEM_DATA = {
+      meta: {
+        title: "PERMANEO · ECOSSISTEMA AI AGENTS & OPERAÇÕES",
+        subtitle: "IDE → Meta-Prompt → Gate 1 → BOT MAIN (N5) → 3 Squads / 12 Bots / 38 Subagents → QA/UX → Gate 2 Deploy → Observabilidade & Lineage",
+        goldenRule: "BOT MAIN (N5 · gemini-neon · effort: high) nunca escreve código braçal; Bots Líderes (N2–N4) coordenam subáreas e validam entregas; Subagents executam tarefas atômicas com contexto mínimo (40% N0 Python 0-token, 30% Flash minimal/low, 25% Hydrogen medium/high, 5% Neon high)."
+      },
+      repoFiles: [
+        "README.md",
+        "DevOps.md",
+        "DataOps.md",
+        "MLOps.md",
+        "IAOps.md"
+      ],
+      profilesMatrix: [
+        { tier: "N0", profile: "P0", llm: "local-python", effort: "N/A (0-token)", temp: "0.0", share: "~40%", pct: 40, family: "python",
+          desc: "Parsing JSON/YAML, schemas, AST test_conventions.py, dry_run_bq.py, calculate_cac_ltv.py, ai_usage_ledger e pytest." },
+        { tier: "N1", profile: "P1", llm: "gemini-flash", effort: "minimal", temp: "0.1", share: "~12%", pct: 12, family: "flash",
+          desc: "Triagem ultrarrápida, classificação de intenção, sync Jira/Plane, tags SHA, changelog e backfills parametrizados." },
+        { tier: "N2", profile: "P2", llm: "gemini-flash", effort: "low", temp: "0.3", share: "~18%", pct: 18, family: "flash",
+          desc: "DAGs padronizadas BRT, docs (README/DevOps/DataOps/MLOps/IAOps.md), alertas, catalog_sync, regras de roteamento." },
+        { tier: "N3", profile: "P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", share: "~14%", pct: 14, family: "hydrogen",
+          desc: "CI/CD serverless e VM pull, host-ops, Docker compose, Cloud Run Jobs, UI/UX BI, Parity Engine, evals e PR review." },
+        { tier: "N4", profile: "P4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", share: "~11%", pct: 11, family: "hydrogen",
+          desc: "Terraform IaC, IAM least-privilege/WIF, streaming webhooks/DLQ, modelagem dimensional dbt, agentes ADK/A2A e RAG mmap." },
+        { tier: "N5", profile: "P5", llm: "gemini-neon", effort: "high", temp: "0.3", share: "~5%", pct: 5, family: "neon",
+          desc: "Exclusivo para BOT MAIN (Blueprint 7 Ambientes, orquestração paralela, arbitragem) e sub-prompt-architect (Meta-Prompt v2.0)." }
+      ],
+      nodesInfo: {
+        user: {
+          badge: "Origem & Human-in-the-Loop",
+          title: "User (Stakeholder / Arquiteto)",
+          subtitle: "Dispara demanda e decide nos Gates 1 e 2",
+          description: "Envia novo projeto, card Jira ou épico. Valida o escopo e a alocação de bots/LLMs no Gate 1 (loop tracejado 'Não' obriga releitura e reescrita) e aprova a estratégia de Deploy no Gate 2.",
+          repos: ["Jira PLI/PTI", "Plane (piqueclips)", "IDE Local"]
+        },
+        ide: {
+          badge: "Ambiente de Entrada",
+          title: "IDE (Antigravity + VSCode)",
+          subtitle: "Workspace local conectado à org Permaneo-Permadata",
+          description: "Ponto de partida onde o usuário interage com os repositórios locais (MAIN-V3/REPOS e PROJETOS/BOTS) via Antigravity ou VSCode antes de submeter o pedido ao Meta-Prompt v2.0.",
+          repos: ["MAIN-V3/PROJETOS/BOTS", "MAIN-V3/REPOS/*"]
+        },
+        ide_antigravity: {
+          badge: "IDE Agentic",
+          title: "Antigravity",
+          subtitle: "Execução multi-agente, skills, workflows e hooks",
+          description: "Motor agêntico que lê as regras globais, aciona o Reformulador de Prompts v2.0, coordena subagents em paralelo e valida entregas.",
+          repos: [".claude/", "permaneo-bots-factory"]
+        },
+        ide_vscode: {
+          badge: "Editor de Engenharia",
+          title: "VSCode",
+          subtitle: "Inspeção de código, HCL, SQL dbt, diffs e terminal",
+          description: "Editor principal para revisão de diffs, execução de testes locais, depuração e controle de versão Git.",
+          repos: ["Permaneo-Permadata/*"]
+        },
+        meta_prompt: {
+          badge: "N5 · gemini-neon · effort: high",
+          title: "Meta-Prompt v2.0",
+          subtitle: "8 Blocos Inegociáveis + Blueprint dos 7 Ambientes",
+          tier: "N5 / P5", llm: "gemini-neon", effort: "high", temp: "0.3", family: "neon",
+          description: "Transforma qualquer card/épico bruto em especificação fechada: escopo, Negative Space, Blueprint dos 7 Ambientes e matriz exata de quais Squads, Bots, Subagents, LLMs e efforts executarão cada fatia.",
+          repos: ["MAIN/skills/blueprint-generator/SKILL.md", "MAIN/auxiliary/templates/project_blueprint.md.tpl"]
+        },
+        scope_gate: {
+          badge: "Gate 1 Inegociável",
+          title: "Confirmação do escopo?",
+          subtitle: "Trava obrigatória antes de acionar Squads",
+          description: "Bloqueio físico da máquina de estados. Se 'Não': pede ajuste, relê todo o card/contexto, reescreve o Blueprint e pergunta novamente. Só libera o BOT MAIN após 'Sim' explícito.",
+          repos: ["MAIN/SOUL.md"]
+        },
+        bot_main: {
+          badge: "N5 · P5 · gemini-neon · effort: high",
+          title: "BOT MAIN",
+          subtitle: "Orquestrador Central & Fábrica de Bots",
+          tier: "N5 / P5", llm: "gemini-neon", effort: "high", temp: "0.3", family: "neon",
+          description: "Arquiteto-chefe que nunca escreve código braçal. Reutiliza ou instancia bots via register_bot.py, sincroniza Confluence/Jira/GitHub, e dispara as 3 Squads em paralelo aplicando divisão e conquista.",
+          repos: ["permaneo-bots-factory/MAIN/", "MAIN/routing/*", "MAIN/memories/bot_registry.json"]
+        },
+        confluence: {
+          badge: "Documentação Viva",
+          title: "Confluence / Plane Wiki",
+          subtitle: "Blueprints, ADRs, Specs & Arquitetura",
+          description: "Recebe automaticamente o Blueprint dos 7 Ambientes, ADRs e mapas arquiteturais publicados pelo BOT MAIN e mantidos pelo bot ITSM & Docs.",
+          repos: ["Plane (http://localhost:8080/teste/)", "docs/ARCHITECTURE.md"]
+        },
+        jira: {
+          badge: "Gestão de Demandas",
+          title: "Jira / Plane Issues",
+          subtitle: "Épicos PLI/PTI, Cards, Gantt & Auto-Close",
+          description: "Sincroniza épicos, cards de execução por Squad, radar de bloqueios e auto-fechamento após passar nos Quality Gates.",
+          repos: ["Permaneo-IAOps/agentes/agente_jira/", "permaneo-bi-platform/src/plane/"]
+        },
+        readme_pill: {
+          badge: "Ponto de Entrada",
+          title: "README.md",
+          subtitle: "Índice vivo conectado aos 4 guias de Ops",
+          description: "Apresenta a visão geral do projeto, setup rápido, matriz de roteamento e links diretos para DevOps.md, DataOps.md, MLOps.md e IAOps.md.",
+          repos: ["README.md"]
+        },
+        github: {
+          badge: "Código & Barreira 1",
+          title: "GitHub (Permaneo-Permadata)",
+          subtitle: "9 Repositórios · Ruleset deploy_control · CODEOWNERS",
+          description: "Fonte única de verdade. Nenhuma alteração entra na main sem PR, status checks 100% verdes (Ruff, Pytest, Checkov, Gitleaks, SQLFluff) e aprovação de CODEOWNERS.",
+          repos: ["Permaneo-Permadata/*"]
+        },
+        repo_projeto: {
+          badge: "Documentação Canônica",
+          title: "REPO - PROJETO",
+          subtitle: "README.md · DevOps.md · DataOps.md · MLOps.md · IAOps.md",
+          description: "Contrato documental obrigatório de todo repositório criado ou mantido pela fábrica de bots, garantindo contexto enxuto e zero retrabalho entre sessões.",
+          repos: ["README.md", "DevOps.md", "DataOps.md", "MLOps.md", "IAOps.md"]
+        },
+        unificacao: {
+          badge: "Fase 4 · Integração",
+          title: "Unificação + QA & UX",
+          subtitle: "Merge das entregas paralelas + Testes + Evals + UX",
+          tier: "N0 + N3", llm: "local-python + gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+          description: "Consolida branches/contratos das 3 Squads, executa pirâmide de testes (189 testes IAOps + 6 Bots + 11 blocos BI + dbt governança) e revisa ergonomia/UX contra a proposta.",
+          repos: ["tests/*", "avaliacao/golden/", "tests/rbac-and-ux.test.mjs"]
+        },
+        homolog_gate: {
+          badge: "Gate de Qualidade",
+          title: "Homologado vs Escopo?",
+          subtitle: "Comparação item a item com a proposta aceita",
+          description: "Valida se todos os critérios de aceite do Gate 1 foram cumpridos sem desvios. Se 'Não', aciona Refatoração Cirúrgica devolvendo apenas a fatia defeituosa à Squad responsável.",
+          repos: ["contratos/*.yaml", "test_conventions.py"]
+        },
+        deploy_gate: {
+          badge: "Gate 2 · Go-Live",
+          title: "Deploy aprovado?",
+          subtitle: "Proposta de Infra, Docker, CI/CD e Rollback < 2 min",
+          description: "Se a estratégia de deploy não estava definida na proposta inicial, apresenta o plano (Cloud Run / VM Pull-CD / Terraform Apply / piqueclips) e aguarda confirmação antes de subir para produção.",
+          repos: ["terraform_project/.github/workflows/", "permadata-host-ops/cd/"]
+        },
+        deploy_exec: {
+          badge: "CD Produção",
+          title: "Deploy & Go-Live",
+          subtitle: "TF Apply · Push AR/Cloud Run · Pull-CD VM · piqueclips",
+          tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+          description: "Executa a implantação automatizada via GitHub Actions + WIF (zero chave estática), tag SHA imutável no Artifact Registry e rollback pull-first protegido.",
+          repos: ["apply.yml", "build-image.yml", "deploy-piqueclips.ps1"]
+        },
+        obs_lineage: {
+          badge: "Day-2 Ops · Visibilidade",
+          title: "Observabilidade & Data Lineage",
+          subtitle: "Painel de métricas + Dataplex Lineage + Ledgers + Alertas",
+          tier: "N0 + N2", llm: "local-python + gemini-flash", effort: "low", temp: "0.2", family: "flash",
+          description: "Publica e ativa o monitoramento completo: infra_monitoring (VM/containers/disco), Dataplex Catalog & Lineage, model_agent.telemetria, ai_usage_ledger ($15) e alertas no Google Chat via permadata-alerts.",
+          repos: ["permadata-host-ops/monitoring/", "dbt_project/catalog_sync/", "iaops_comum/"]
+        },
+        entrega_final: {
+          badge: "Fechamento de Ciclo",
+          title: "Entrega Finalizada",
+          subtitle: "Relatório Executivo + Sync Jira/Confluence/GitHub",
+          tier: "N2 / P2", llm: "gemini-flash", effort: "low", temp: "0.3", family: "flash",
+          description: "Encerra o card no Jira/Plane, atualiza a documentação no Confluence e GitHub (README/DevOps/DataOps/MLOps/IAOps.md) e entrega o sumário executivo auditável ao User.",
+          repos: ["Jira PLI", "Confluence / Plane", "GitHub main"]
+        }
+      },
+      squads: [
+        {
+          id: "devops",
+          name: "Squad DevOps",
+          tagline: "Fundação GCP/VMs, Docker, IAP/Proxy, CI/CD, CyberSec & SRE",
+          docFile: "DevOps.md",
+          accent: "#9fd3f7",
+          bots: [
+            {
+              id: "bot_ci_cd",
+              shortLabel: "bot\nCI/CD",
+              name: "bot CI/CD",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Orquestra esteira de qualidade automatizada, builds/deploys serverless e pull-CD na VM, além de versionamento por SHA e rollback rápido.",
+              repos: [".github/workflows/*", "permadata-host-ops/cd/", "airflow_project/.github/"],
+              subagents: [
+                { name: "sub-ci-quality", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "Ruff, Pytest, SQLFluff, Node tests e Rulesets deploy_control na main.",
+                  repos: ["ci.yml", "pyproject.toml", "CODEOWNERS"] },
+                { name: "sub-cd-serverless", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "GitHub Actions + WIF + docker buildx linux/amd64 → Cloud Run Jobs/Services.",
+                  repos: ["permadata-cloud-functions/.github/", "deploy-dbt-build.yml"] },
+                { name: "sub-cd-vm-pull", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "Pub/Sub cd-trigger → permadata-cd.service (pull imagem antes de .env).",
+                  repos: ["permadata-host-ops/cd/cd_listener.sh", "systemd/permadata-cd.service"] },
+                { name: "sub-release-rollback", tier: "N1", llm: "gemini-flash", effort: "minimal", temp: "0.1", family: "flash",
+                  responsibility: "Tags SHA imutáveis no Artifact Registry, changelog e rollback < 2 min.",
+                  repos: ["AR orquestracao/ingestao/modelagem"] }
+              ]
+            },
+            {
+              id: "bot_infra",
+              shortLabel: "bot\nInfra",
+              name: "bot Infra",
+              tier: "N4 / P4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+              role: "Provisiona toda infra declarativa na GCP (Terraform), sustenta VM permadata-airflow e host piqueclips, runtime Docker/containerd e borda IAP/Proxy.",
+              repos: ["terraform_project/", "permadata-host-ops/", "permaneo-bi-platform/docker-compose*.yml"],
+              subagents: [
+                { name: "sub-terraform-iac", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "HCL prod/dev/BUs: BigQuery US, VPC 10.100.0.0/24, Cloud NAT, Cloud Run.",
+                  repos: ["terraform_project/envs/prod/", "modules/*"] },
+                { name: "sub-vm-hostops", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "VM permadata-airflow (e2-medium, 30G/50G, Shielded), crontab e piqueclips.",
+                  repos: ["modules/airflow_vm/compute.tf", "permadata-host-ops/crontab"] },
+                { name: "sub-docker-runtime", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "Docker CE 29 + containerd 2.x (2 roots /opt/permadata), json-file 50m×3.",
+                  repos: ["airflow_project/docker-compose.yml", "Dockerfile"] },
+                { name: "sub-ingress-proxy", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "IAP TCP Tunnel (35.235.240.0/20 :22/:8080) + Proxy/Nginx piqueclips :80.",
+                  repos: ["modules/airflow_vm/firewall.tf", "docker-compose.piqueclips.yml"] }
+              ]
+            },
+            {
+              id: "bot_sec_gov",
+              shortLabel: "bot\nSec & Gov",
+              name: "bot Sec & Gov",
+              tier: "N4 / P4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+              role: "Aplica defesa em profundidade: IAM 100% aditivo sem chave estática, Secret Manager, CLS de PII/sigilo, Checkov, Gitleaks e trilha de auditoria.",
+              repos: ["terraform_project/modules/{iam_bindings,column_security,audit_trail}/", ".checkov.yaml"],
+              subagents: [
+                { name: "sub-iam-least-priv", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "SAs dedicadas, for_each iam_member, WIF immutable_subject, README-ACESSO.",
+                  repos: ["envs/prod/model_agent.tf", "scripts/gen_readme_acesso.py"] },
+                { name: "sub-secrets-cls", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "Secret Manager, Gitleaks POL-SEGREDOS, Policy Tags permadata_pii/sigilo.",
+                  repos: ["modules/column_security/", ".claude/rules/secrets.md"] },
+                { name: "sub-iac-audit", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "Checkov no plan.yml, Audit Trail SetIamPolicy → BQ + alerta infra.",
+                  repos: [".checkov.yaml", "modules/audit_trail/"] }
+              ]
+            },
+            {
+              id: "bot_obs_sre",
+              shortLabel: "bot\nObs & SRE",
+              name: "bot Observabilidade & SRE",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Coleta telemetria de host/container/disco no BigQuery, roteia alertas unificados para o Google Chat e executa manutenção preventiva sem ruído.",
+              repos: ["permadata-host-ops/{monitoring,maintenance}/", "permadata-cloud-functions/plataforma/"],
+              subagents: [
+                { name: "sub-vm-collectors", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "metrics_report, container_metrics, disk_usage, watchdog.sh → infra_monitoring.",
+                  repos: ["permadata-host-ops/monitoring/*"] },
+                { name: "sub-alert-router", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "Barramento Pub/Sub permadata-alerts → CF Gen2 alerts_dispatcher → Chat.",
+                  repos: ["terraform_project/modules/alerting/", "plataforma/alerts_dispatcher/"] },
+                { name: "sub-sre-maintenance", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "evaluator.py (histerese/cooldown), restart 04h, cleanup_disk 05h30, rsyslog.",
+                  repos: ["monitoring/evaluator.py", "maintenance/cleanup_disk.sh"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "dataops",
+          name: "Squad DataOps",
+          tagline: "Ingestão Batch/Streaming, Orquestração Airflow 3.1.7, Modelagem dbt & BI/Paridade",
+          docFile: "DataOps.md",
+          accent: "#a8e8b5",
+          bots: [
+            {
+              id: "bot_ingestao",
+              shortLabel: "bot\nIngestão",
+              name: "bot Ingestão",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Opera os 10+ extractors batch e serviços streaming event-driven gravando em raw_us com idempotência, DLQ e sincronização PROD→DEV.",
+              repos: ["permadata-cloud-functions/{batch,streaming,plataforma}/"],
+              subagents: [
+                { name: "sub-batch-extractors", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "10+ Cloud Run Jobs Python 3.13 (DELETE+APPEND, partição/dia, _ingestion_at).",
+                  repos: ["batch/extract_meta_ads/", "batch/extract_ga4/", "batch/extract_jira/"] },
+                { name: "sub-streaming-webhooks", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "Cloud Run Services (enotas_stream, hotmart_stream), Pub/Sub, Firestore e DLQ.",
+                  repos: ["streaming/enotas_stream/", "streaming/hotmart_stream/"] },
+                { name: "sub-sync-backfill", tier: "N1", llm: "gemini-flash", effort: "minimal", temp: "0.1", family: "flash",
+                  responsibility: "sync_dev_raw (copy PROD→DEV) e backfills START_DATE/END_DATE.",
+                  repos: ["plataforma/sync_dev_raw/", "batch/README.md"] }
+              ]
+            },
+            {
+              id: "bot_orquestracao",
+              shortLabel: "bot\nAirflow",
+              name: "bot Orquestração (Airflow)",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Constrói, valida na imagem Docker e monitora as 27 DAGs em BRT (America/Sao_Paulo) com coleta centralizada de logs e roteamento de falhas.",
+              repos: ["airflow_project/{dags,plugins,tests}/"],
+              subagents: [
+                { name: "sub-dag-builder", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "Gera DAGs BRT, CloudRunExecuteJobOperator, DEFAULT_ARGS e tag de canal.",
+                  repos: ["airflow_project/dags/dag_*_ingestion.py"] },
+                { name: "sub-dag-validator", tier: "N0", llm: "local-python", effort: "N/A (0-token)", temp: "0.0", family: "python",
+                  responsibility: "Pytest na imagem Docker do repo: parse, tags, proíbe cópia de fetch_logs.",
+                  repos: ["airflow_project/tests/test_dags.py", "test_conventions.py"] },
+                { name: "sub-sla-triage", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "Coleta logs Cloud Logging (ALL_DONE) e on_failure_callback → Google Chat.",
+                  repos: ["plugins/permadata/{callbacks,cloud_run_logs}.py"] }
+              ]
+            },
+            {
+              id: "bot_modelagem",
+              shortLabel: "bot\ndbt & Gov",
+              name: "bot Modelagem (dbt & Gov)",
+              tier: "N4 / P4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+              role: "Arquitetar camadas RAW→SILVER(table)→INT→GOLD(certified)→ANALYTICS, impor os 9 checks de governança + Barreira 2 e sincronizar Dataplex Lineage.",
+              repos: ["dbt_project/", "permadata-governance/"],
+              subagents: [
+                { name: "sub-dbt-architect", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "Modelos staging/gold/analytics em BQ US, macro generate_schema_name e CLS.",
+                  repos: ["dbt_project/models/", "macros/generate_schema_name.sql"] },
+                { name: "sub-gov-enforcer", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "make governanca: 9 checks manifest + sqlfluff-permadata + Barreira 2 grafo.",
+                  repos: ["scripts/validate_governance.py", "macros/governanca/"] },
+                { name: "sub-catalog-lineage", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "catalog_sync → Dataplex Knowledge Catalog + Data Lineage + taxonomy/*.yml.",
+                  repos: ["dbt_project/catalog_sync/", "taxonomy/"] }
+              ]
+            },
+            {
+              id: "bot_bi_paridade",
+              shortLabel: "bot\nBI & Paridade",
+              name: "bot BI & Paridade",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Garante extração incremental protegida de PII, paridade de centavos Looker P671F (D1–D7), UI/UX Permaneo com RBAC e 11 blocos de testes E2E.",
+              repos: ["permaneo-bi-platform/{src,public,scripts,tests}/"],
+              subagents: [
+                { name: "sub-bi-sync-parity", tier: "N0+N3", llm: "python + gemini-hydrogen", effort: "medium", temp: "0.1", family: "hydrogen",
+                  responsibility: "sync-bigquery.mjs (max_bytes 100MB), PII_BLOCKLIST e parity-engine (D1–D7).",
+                  repos: ["scripts/sync-bigquery.mjs", "src/dataops/parity-engine.mjs"] },
+                { name: "sub-bi-ui-ux", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.3", family: "hydrogen",
+                  responsibility: "Tabler Core, ApexCharts, branding Raleway/Permaneo, RBAC e Django Admin.",
+                  repos: ["public/{index.html,styles.css,app.mjs}", "src/auth/auth.mjs"] },
+                { name: "sub-bi-qa-e2e", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "rbac-and-ux.test.mjs (11 blocos E2E) e detector de Dashboards Zumbis.",
+                  repos: ["tests/rbac-and-ux.test.mjs"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "iaops",
+          name: "Squad IAOps & MLOps",
+          tagline: "Agentes ADK/A2A, RAG mmap, FinOps/Routing Gemini, Evals/AST & ITSM/Docs",
+          docFile: "IAOps.md · MLOps.md",
+          accent: "#fce48e",
+          bots: [
+            {
+              id: "bot_agent_eng",
+              shortLabel: "bot\nAgent Eng",
+              name: "bot Agent Eng (ADK / A2A)",
+              tier: "N4 / P4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+              role: "Desenvolve os 7 agentes corporativos ADK + agentes A2A (model-agent), desenha meta-prompts/contratos YAML e mantém o motor vetorial mmap.",
+              repos: ["Permaneo-IAOps/{agentes,packages/iaops_nucleo,contratos}/", "permadata-governance/model_agent/"],
+              subagents: [
+                { name: "sub-agent-builder", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "Agentes Python ADK, Vertex Agent Engine e Cloud Run A2A (model-agent).",
+                  repos: ["Permaneo-IAOps/agentes/*", "model_agent/"] },
+                { name: "sub-prompt-architect", tier: "N5", llm: "gemini-neon", effort: "high", temp: "0.3", family: "neon",
+                  responsibility: "Meta-Prompt v2.0 (8 blocos), SOUL.md, Negative Space e contratos/*.yaml.",
+                  repos: ["contratos/*.yaml", "BOTS/*/SOUL.md"] },
+                { name: "sub-rag-nucleo", tier: "N4", llm: "gemini-hydrogen", effort: "high", temp: "0.2", family: "hydrogen",
+                  responsibility: "Chunking, embeddings e indexação vetorial mmap 11,7ms p50 (161 testes).",
+                  repos: ["packages/iaops_nucleo/"] }
+              ]
+            },
+            {
+              id: "bot_finops_routing",
+              shortLabel: "bot\nFinOps",
+              name: "bot FinOps & Routing",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Calibra a matriz N0–N5 e perfis de effort, protege o teto de US$ 15 na Vertex AI via ledgers e converte rotinas repetitivas em scripts 0-token.",
+              repos: ["permaneo-bots-factory/MAIN/routing/", "permaneo-bi-platform/src/ai/iaops-ledger.mjs"],
+              subagents: [
+                { name: "sub-llm-router", tier: "N0+N2", llm: "python + gemini-flash", effort: "low", temp: "0.1", family: "flash",
+                  responsibility: "llm_criticality_matrix, hyperparameter_profiles (effort) e escalation_ladder.",
+                  repos: ["MAIN/routing/*.yaml"] },
+                { name: "sub-budget-ledger", tier: "N0", llm: "local-python", effort: "N/A (0-token)", temp: "0.0", family: "python",
+                  responsibility: "ai_usage_ledger, budget $15 GCP, model_agent.telemetria e fallback $0.",
+                  repos: ["src/ai/iaops-ledger.mjs", "model_agent.telemetria"] },
+                { name: "sub-token-optimizer", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "Identifica padrões repetitivos de LLM e refatora para scripts N0 Python.",
+                  repos: ["BOTS/*/scripts/*.py"] }
+              ]
+            },
+            {
+              id: "bot_evals_qa",
+              shortLabel: "bot\nEvals & QA",
+              name: "bot Evals & QA IA",
+              tier: "N3 / P3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+              role: "Garante assertividade contínua com golden sets pareados, validação AST de guardrails BQ/PII e testes adversariais contra alucinação e drift.",
+              repos: ["Permaneo-IAOps/{tests,avaliacao,iaops_comum}/"],
+              subagents: [
+                { name: "sub-golden-evals", tier: "N0+N3", llm: "python + gemini-hydrogen", effort: "medium", temp: "0.1", family: "hydrogen",
+                  responsibility: "Golden sets (avaliacao/golden/) + delta_detectavel_pareado (eval.yml).",
+                  repos: ["avaliacao/golden/", ".github/workflows/eval.yml"] },
+                { name: "sub-guardrail-ast", tier: "N0", llm: "local-python", effort: "N/A (0-token)", temp: "0.0", family: "python",
+                  responsibility: "test_conventions.py (AST max_bytes_billed, anti-print, no-.env, PII).",
+                  repos: ["tests/test_conventions.py", "tests/test_bots_integrity.py"] },
+                { name: "sub-redteam-drift", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "Testes adversariais, jailbreak, detecção de alucinação e prompt drift.",
+                  repos: ["iaops_comum/", "avaliacao/"] }
+              ]
+            },
+            {
+              id: "bot_itsm_docs",
+              shortLabel: "bot\nITSM & Docs",
+              name: "bot ITSM & Docs (Jira/Confluence/Git)",
+              tier: "N2 / P2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+              role: "Fecha o ciclo operacional entre código, gestão e documentação: sincroniza Jira/Plane, revisa PRs via WIF e mantém os guias .md e .claude/state/.",
+              repos: ["Permaneo-IAOps/agentes/agente_jira/", "permadata-governance/pr_review/", ".claude/state/"],
+              subagents: [
+                { name: "sub-jira-plane-sync", tier: "N1", llm: "gemini-flash", effort: "minimal", temp: "0.1", family: "flash",
+                  responsibility: "Cria/atualiza Épicos PLI/PTI, Cards, Gantt e Wiki Pages (Jira/Plane).",
+                  repos: ["agentes/agente_jira/", "src/plane/plane-integration.mjs"] },
+                { name: "sub-pr-reviewer", tier: "N3", llm: "gemini-hydrogen", effort: "medium", temp: "0.2", family: "hydrogen",
+                  responsibility: "Revisão automática de PRs via WIF (5 repos) → revisao_pr.revisoes.",
+                  repos: ["permadata-governance/pr_review/", "envs/prod/pr_reviewer.tf"] },
+                { name: "sub-docs-handoff", tier: "N2", llm: "gemini-flash", effort: "low", temp: "0.2", family: "flash",
+                  responsibility: "Mantém README, DevOps, DataOps, MLOps, IAOps.md e .claude/state/.",
+                  repos: [".claude/state/", "docs/handoffs/"] }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * DETERMINISTIC SKETCH SVG HELPERS (Excalidraw Hand-Drawn Aesthetic)
+     * =========================================================================
+     */
+    function seededNoise(seed) {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function j(val, seed, amp = 1.25) {
+      return Number((val + (seededNoise(seed) - 0.5) * 2 * amp).toFixed(2));
+    }
+
+    function sketchyRoundRectPath(x, y, w, h, r = 14, seed = 1) {
+      const radius = Math.min(r, w / 2, h / 2);
+      const p0 = [j(x + radius, seed + 1, 1.0), j(y, seed + 2, 1.0)];
+      const p1 = [j(x + w - radius, seed + 3, 1.0), j(y, seed + 4, 1.0)];
+      const p2 = [j(x + w, seed + 5, 1.0), j(y + radius, seed + 6, 1.0)];
+      const p3 = [j(x + w, seed + 7, 1.0), j(y + h - radius, seed + 8, 1.0)];
+      const p4 = [j(x + w - radius, seed + 9, 1.0), j(y + h, seed + 10, 1.0)];
+      const p5 = [j(x + radius, seed + 11, 1.0), j(y + h, seed + 12, 1.0)];
+      const p6 = [j(x, seed + 13, 1.0), j(y + h - radius, seed + 14, 1.0)];
+      const p7 = [j(x, seed + 15, 1.0), j(y + radius, seed + 16, 1.0)];
+      return [
+        `M ${p0[0]} ${p0[1]}`,
+        `L ${p1[0]} ${p1[1]}`,
+        `Q ${j(x + w, seed + 17, 0.9)} ${j(y, seed + 18, 0.9)} ${p2[0]} ${p2[1]}`,
+        `L ${p3[0]} ${p3[1]}`,
+        `Q ${j(x + w, seed + 19, 0.9)} ${j(y + h, seed + 20, 0.9)} ${p4[0]} ${p4[1]}`,
+        `L ${p5[0]} ${p5[1]}`,
+        `Q ${j(x, seed + 21, 0.9)} ${j(y + h, seed + 22, 0.9)} ${p6[0]} ${p6[1]}`,
+        `L ${p7[0]} ${p7[1]}`,
+        `Q ${j(x, seed + 23, 0.9)} ${j(y, seed + 24, 0.9)} ${p0[0]} ${p0[1]}`,
+        "Z"
+      ].join(" ");
+    }
+
+    function sketchyDiamondPath(cx, cy, halfW, halfH, seed = 1) {
+      const top = [j(cx, seed + 1, 1.1), j(cy - halfH, seed + 2, 1.1)];
+      const right = [j(cx + halfW, seed + 3, 1.1), j(cy, seed + 4, 1.1)];
+      const bottom = [j(cx, seed + 5, 1.1), j(cy + halfH, seed + 6, 1.1)];
+      const left = [j(cx - halfW, seed + 7, 1.1), j(cy, seed + 8, 1.1)];
+      return `M ${top[0]} ${top[1]} L ${right[0]} ${right[1]} L ${bottom[0]} ${bottom[1]} L ${left[0]} ${left[1]} Z`;
+    }
+
+    function sketchyEllipsePath(cx, cy, rx, ry, seed = 1) {
+      const segments = 16;
+      const pts = [];
+      for (let i = 0; i < segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        pts.push([j(cx + Math.cos(angle) * rx, seed + i * 2, 1.05), j(cy + Math.sin(angle) * ry, seed + i * 2 + 1, 1.05)]);
+      }
+      let d = `M ${pts[0][0]} ${pts[0][1]} `;
+      for (let i = 1; i <= segments; i++) {
+        const curr = pts[i % segments];
+        const prev = pts[i - 1];
+        d += `Q ${prev[0]} ${prev[1]} ${((prev[0] + curr[0]) / 2).toFixed(2)} ${((prev[1] + curr[1]) / 2).toFixed(2)} `;
+      }
+      return d + "Z";
+    }
+
+    function sketchyLinePath(x1, y1, x2, y2, seed = 1) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      return `M ${j(x1, seed + 1, 0.8)} ${j(y1, seed + 2, 0.8)} Q ${j(mx, seed + 3, 1.2)} ${j(my, seed + 4, 1.2)} ${j(x2, seed + 5, 0.8)} ${j(y2, seed + 6, 0.8)}`;
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+
+    function addSketchText(parent, x, y, lines, opts = {}) {
+      const {
+        fontSize = 18,
+        fontWeight = 500,
+        fill = "#1e293b",
+        anchor = "middle",
+        lineHeight = fontSize * 1.18,
+        fontClass = "font-sketch"
+      } = opts;
+      const textEl = createSvgEl("text", { x, y, fill, "text-anchor": anchor, "font-size": fontSize, "font-weight": fontWeight, class: fontClass });
+      const arr = Array.isArray(lines) ? lines : String(lines).split("\n");
+      const startDy = arr.length > 1 ? -((arr.length - 1) * lineHeight) / 2 + fontSize * 0.34 : fontSize * 0.34;
+      arr.forEach((line, idx) => {
+        const tspan = createSvgEl("tspan", { x, dy: idx === 0 ? startDy : lineHeight });
+        tspan.textContent = line;
+        textEl.appendChild(tspan);
+      });
+      parent.appendChild(textEl);
+      return textEl;
+    }
+
+    function addArrowHead(parent, x, y, angleRad, color = "#1e293b", size = 8) {
+      const a1 = angleRad + Math.PI * 0.82;
+      const a2 = angleRad - Math.PI * 0.82;
+      const p = createSvgEl("path", {
+        d: `M ${(x + Math.cos(a1) * size).toFixed(1)} ${(y + Math.sin(a1) * size).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} L ${(x + Math.cos(a2) * size).toFixed(1)} ${(y + Math.sin(a2) * size).toFixed(1)}`,
+        fill: "none",
+        stroke: color,
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      });
+      parent.appendChild(p);
+    }
+
+    function wrapSketchLines(text, maxChars, maxLines = 3) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        if ((current + " " + w).trim().length <= maxChars) {
+          current = (current + " " + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
+    /**
+     * =========================================================================
+     * STATE & EXCALIDRAW JSON EXPORTER
+     * =========================================================================
+     */
+    const state = {
+      filter: "all",
+      llmFilter: "all",
+      scale: 0.72,
+      panX: 30,
+      panY: 72,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragMoved: false,
+      selectedNode: null,
+      canvasW: 1920,
+      canvasH: 2200,
+      excalidrawElements: []
+    };
+
+    const svgEl = document.getElementById("ecosystem-svg");
+    const worldEl = document.getElementById("canvas-world");
+    const viewportEl = document.getElementById("canvas-viewport");
+    const drawerEl = document.getElementById("inspector-drawer");
+
+    function applyTransform() {
+      worldEl.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      document.getElementById("btn-zoom-reset").textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    function fitToViewport() {
+      const vw = viewportEl.clientWidth - 48;
+      const vh = viewportEl.clientHeight - 130;
+      const scaleX = vw / state.canvasW;
+      const scaleY = vh / state.canvasH;
+      state.scale = Math.max(0.28, Math.min(1.05, Number(Math.min(scaleX, scaleY).toFixed(3))));
+      state.panX = Math.max(20, Math.round((viewportEl.clientWidth - state.canvasW * state.scale) / 2));
+      state.panY = 72;
+      applyTransform();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast-banner");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    function matchesLlmFilter(family, tierStr = "") {
+      if (state.llmFilter === "all") return true;
+      if (state.llmFilter === "python") return family === "python" || String(tierStr).includes("N0");
+      return family === state.llmFilter;
+    }
+
+    // Excalidraw export helpers
+    function pushExRect(id, x, y, width, height, opts = {}) {
+      state.excalidrawElements.push({
+        id, type: "rectangle", x, y, width, height, angle: 0,
+        strokeColor: opts.strokeColor || "#1e293b",
+        backgroundColor: opts.backgroundColor || "transparent",
+        fillStyle: opts.backgroundColor && opts.backgroundColor !== "transparent" ? "solid" : "hachure",
+        strokeWidth: opts.strokeWidth || 2,
+        strokeStyle: opts.dashed ? "dashed" : "solid",
+        roughness: 1.4, opacity: 100, roundness: { type: 3 },
+        seed: Math.abs(Math.floor(x * 13 + y * 7)) + 1
+      });
+    }
+
+    function pushExEllipse(id, x, y, width, height, opts = {}) {
+      state.excalidrawElements.push({
+        id, type: "ellipse", x, y, width, height, angle: 0,
+        strokeColor: opts.strokeColor || "#1e293b",
+        backgroundColor: opts.backgroundColor || "#9fd3f7",
+        fillStyle: "solid", strokeWidth: opts.strokeWidth || 2, strokeStyle: "solid",
+        roughness: 1.4, opacity: 100,
+        seed: Math.abs(Math.floor(x * 17 + y * 11)) + 1
+      });
+    }
+
+    function pushExDiamond(id, x, y, width, height, opts = {}) {
+      state.excalidrawElements.push({
+        id, type: "diamond", x, y, width, height, angle: 0,
+        strokeColor: opts.strokeColor || "#1e293b",
+        backgroundColor: opts.backgroundColor || "#fce48e",
+        fillStyle: "solid", strokeWidth: 2, strokeStyle: "solid",
+        roughness: 1.4, opacity: 100,
+        seed: Math.abs(Math.floor(x * 19 + y * 5)) + 1
+      });
+    }
+
+    function pushExText(id, x, y, text, fontSize = 16, align = "left") {
+      const str = String(text);
+      const lines = str.split("\n");
+      const maxLen = Math.max(...lines.map((l) => l.length));
+      state.excalidrawElements.push({
+        id, type: "text", x, y,
+        width: Math.max(60, maxLen * fontSize * 0.56),
+        height: lines.length * fontSize * 1.3,
+        angle: 0, strokeColor: "#1e293b", backgroundColor: "transparent",
+        fillStyle: "solid", strokeWidth: 1, strokeStyle: "solid", roughness: 1, opacity: 100,
+        text: str, fontSize, fontFamily: 1, textAlign: align, verticalAlign: "top"
+      });
+    }
+
+    function pushExLine(id, x, y, points, opts = {}) {
+      const xs = points.map((p) => p[0]);
+      const ys = points.map((p) => p[1]);
+      state.excalidrawElements.push({
+        id, type: opts.arrow ? "arrow" : "line", x, y,
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+        angle: 0, strokeColor: opts.strokeColor || "#1e293b", backgroundColor: "transparent",
+        fillStyle: "solid", strokeWidth: opts.strokeWidth || 2,
+        strokeStyle: opts.dashed ? "dashed" : "solid", roughness: 1.3, opacity: 100,
+        points, endArrowhead: opts.arrow ? "arrow" : null
+      });
+    }
+
+    function buildExcalidrawJson() {
+      return {
+        type: "excalidraw",
+        version: 2,
+        source: "permaneo-ecosystem-visualizer-v2",
+        elements: state.excalidrawElements,
+        appState: { viewBackgroundColor: "#ffffff", gridSize: null },
+        files: {}
+      };
+    }
+
+    /**
+     * =========================================================================
+     * MAIN RENDERER ENGINE
+     * =========================================================================
+     */
+    function renderEcosystem() {
+      state.excalidrawElements = [];
+      svgEl.innerHTML = "";
+
+      const showTop = state.filter === "all";
+      const showBottomCycle = state.filter === "all";
+      const squadsToRender = ECOSYSTEM_DATA.squads.filter((sq) => {
+        if (state.filter === "all") return true;
+        if (state.filter === "finops") return false;
+        return sq.id === state.filter;
+      });
+
+      const canvasWidth = 1920;
+      let currentY = 24;
+
+      // Title Header
+      const headerGroup = createSvgEl("g", { class: "sketch-shadow" });
+      addSketchText(headerGroup, 90, currentY + 18, ECOSYSTEM_DATA.meta.title, {
+        fontSize: 28, fontWeight: 700, fill: "#0f172a", anchor: "start"
+      });
+      addSketchText(headerGroup, 90, currentY + 44, ECOSYSTEM_DATA.meta.subtitle, {
+        fontSize: 15.5, fontWeight: 500, fill: "#475569", anchor: "start"
+      });
+      svgEl.appendChild(headerGroup);
+      pushExText("hdr_title", 90, currentY, ECOSYSTEM_DATA.meta.title, 26);
+      currentY += 68;
+
+      let mainCx = 560, mainCy = 0, mainR = 56;
+      const busLeftX = 52;
+      const busRightX = 1868;
+      let busStartY = 0;
+
+      // =====================================================================
+      // 1. TOP ORCHESTRATION FLOW (Exact Excalidraw Reference)
+      // =====================================================================
+      if (showTop) {
+        const orchGroup = createSvgEl("g", { class: "sketch-shadow" });
+
+        // User Box
+        const userX = 460, userY = currentY, userW = 136, userH = 52;
+        const userNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "user" ? "node-selected" : ""}`,
+          "data-node-id": "user"
+        });
+        userNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(userX, userY, userW, userH, 12, 101),
+          fill: "#ffd6dc", stroke: "#1e293b", "stroke-width": "2.2", class: "sketch-outline"
+        }));
+        addSketchText(userNode, userX + userW / 2, userY + userH / 2, "User", { fontSize: 22, fontWeight: 700 });
+        orchGroup.appendChild(userNode);
+        pushExRect("user", userX, userY, userW, userH, { backgroundColor: "#ffd6dc" });
+        pushExText("user_t", userX + 46, userY + 14, "User", 20);
+
+        // Arrow User -> IDE
+        const ideX = 365, ideY = userY + 80, ideW = 326, ideH = 132;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: sketchyLinePath(userX + userW / 2, userY + userH + 2, userX + userW / 2, ideY - 3, 105),
+          fill: "none", stroke: "#1e293b", "stroke-width": "2"
+        }));
+        addArrowHead(orchGroup, userX + userW / 2, ideY - 3, Math.PI / 2);
+        pushExLine("l_user_ide", userX + userW / 2, userY + userH, [[0, 0], [0, 78]], { arrow: true });
+
+        // IDE Box (Antigravity + VSCode)
+        const ideNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "ide" ? "node-selected" : ""}`,
+          "data-node-id": "ide"
+        });
+        ideNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(ideX, ideY, ideW, ideH, 24, 110),
+          fill: "#a8e8b5", stroke: "#1e293b", "stroke-width": "2.2", class: "sketch-outline"
+        }));
+        addSketchText(ideNode, ideX + 24, ideY + 22, "IDE", { fontSize: 18, fontWeight: 700, anchor: "start" });
+
+        const agX = ideX + 20, agY = ideY + 38, cardW = 134, cardH = 74;
+        const agNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "ide_antigravity" ? "node-selected" : ""}`,
+          "data-node-id": "ide_antigravity"
+        });
+        agNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(agX, agY, cardW, cardH, 16, 115),
+          fill: "#ffffff", stroke: "#1e293b", "stroke-width": "2", class: "sketch-outline"
+        }));
+        addSketchText(agNode, agX + cardW / 2, agY + cardH / 2, "Antigravity", { fontSize: 19, fontWeight: 600 });
+        ideNode.appendChild(agNode);
+
+        const vsX = ideX + 172, vsY = ideY + 38;
+        const vsNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "ide_vscode" ? "node-selected" : ""}`,
+          "data-node-id": "ide_vscode"
+        });
+        vsNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(vsX, vsY, cardW, cardH, 16, 120),
+          fill: "#ffffff", stroke: "#1e293b", "stroke-width": "2", class: "sketch-outline"
+        }));
+        addSketchText(vsNode, vsX + cardW / 2, vsY + cardH / 2, "VSCode", { fontSize: 19, fontWeight: 600 });
+        ideNode.appendChild(vsNode);
+        orchGroup.appendChild(ideNode);
+
+        pushExRect("ide", ideX, ideY, ideW, ideH, { backgroundColor: "#a8e8b5" });
+        pushExText("ide_t", ideX + 18, ideY + 8, "IDE", 16);
+        pushExRect("ag", agX, agY, cardW, cardH, { backgroundColor: "#ffffff" });
+        pushExText("ag_t", agX + 22, agY + 26, "Antigravity", 18);
+        pushExRect("vs", vsX, vsY, cardW, cardH, { backgroundColor: "#ffffff" });
+        pushExText("vs_t", vsX + 34, vsY + 26, "VSCode", 18);
+
+        // Meta-Prompt Box
+        const mpX = 365, mpY = ideY + ideH + 42, mpW = 152, mpH = 62;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: sketchyLinePath(mpX + mpW / 2, ideY + ideH + 2, mpX + mpW / 2, mpY - 3, 125),
+          fill: "none", stroke: "#1e293b", "stroke-width": "2"
+        }));
+        addArrowHead(orchGroup, mpX + mpW / 2, mpY - 3, Math.PI / 2);
+
+        const mpDim = !matchesLlmFilter("neon", "N5") ? "node-dimmed" : "";
+        const mpNode = createSvgEl("g", {
+          class: `node-interactive ${mpDim} ${state.selectedNode === "meta_prompt" ? "node-selected" : ""}`,
+          "data-node-id": "meta_prompt"
+        });
+        mpNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(mpX, mpY, mpW, mpH, 14, 130),
+          fill: "#fecdd3", stroke: "#1e293b", "stroke-width": "2.2", class: "sketch-outline"
+        }));
+        addSketchText(mpNode, mpX + mpW / 2, mpY + 23, "Meta-Prompt v2.0", { fontSize: 19, fontWeight: 700 });
+        addSketchText(mpNode, mpX + mpW / 2, mpY + 45, "N5 · Neon · high", { fontSize: 13, fontWeight: 700, fill: "#881337" });
+        orchGroup.appendChild(mpNode);
+        pushExRect("meta_prompt", mpX, mpY, mpW, mpH, { backgroundColor: "#fecdd3" });
+        pushExText("mp_t", mpX + 14, mpY + 12, "Meta-Prompt v2.0\nN5 · Neon · high", 15);
+
+        // Diamond: Confirmação do escopo?
+        const diaCx = 656, diaCy = mpY + mpH / 2, diaHalfW = 110, diaHalfH = 56;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: sketchyLinePath(mpX + mpW + 2, diaCy, diaCx - diaHalfW - 3, diaCy, 135),
+          fill: "none", stroke: "#1e293b", "stroke-width": "2"
+        }));
+        addArrowHead(orchGroup, diaCx - diaHalfW - 3, diaCy, 0);
+
+        const diaNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "scope_gate" ? "node-selected" : ""}`,
+          "data-node-id": "scope_gate"
+        });
+        diaNode.appendChild(createSvgEl("path", {
+          d: sketchyDiamondPath(diaCx, diaCy, diaHalfW, diaHalfH, 140),
+          fill: "#fce48e", stroke: "#1e293b", "stroke-width": "2.2", class: "sketch-outline"
+        }));
+        addSketchText(diaNode, diaCx, diaCy, ["Confirmação", "do escopo?"], { fontSize: 18, fontWeight: 700 });
+        orchGroup.appendChild(diaNode);
+        pushExDiamond("scope_gate", diaCx - diaHalfW, diaCy - diaHalfH, diaHalfW * 2, diaHalfH * 2, { backgroundColor: "#fce48e" });
+        pushExText("sg_t", diaCx - 54, diaCy - 20, "Confirmação\ndo escopo?", 16, "center");
+
+        // Dashed loop "Não" back to User
+        const loopX = 832;
+        const loopPathD = `M ${diaCx + diaHalfW + 2} ${diaCy} L ${loopX} ${diaCy} L ${loopX} ${userY + userH / 2} L ${userX + userW + 4} ${userY + userH / 2}`;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: loopPathD, fill: "none", stroke: "#1e293b", "stroke-width": "2", "stroke-dasharray": "7 6"
+        }));
+        addArrowHead(orchGroup, userX + userW + 4, userY + userH / 2, Math.PI);
+        addSketchText(orchGroup, diaCx + diaHalfW + 32, diaCy - 14, "Não (Reescreve)", { fontSize: 15, fontWeight: 700, fill: "#9f1239", anchor: "start" });
+        pushExLine("loop_nao", diaCx + diaHalfW, diaCy, [[0, 0], [loopX - (diaCx + diaHalfW), 0], [loopX - (diaCx + diaHalfW), userY + userH / 2 - diaCy], [userX + userW - (diaCx + diaHalfW), userY + userH / 2 - diaCy]], { dashed: true, arrow: true });
+
+        // BOT MAIN circle
+        mainCx = 560;
+        mainCy = diaCy + diaHalfH + 74;
+        mainR = 56;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: `M ${diaCx - 24} ${diaCy + diaHalfH - 6} Q ${mainCx + 36} ${diaCy + diaHalfH + 14} ${mainCx + 18} ${mainCy - mainR - 3}`,
+          fill: "none", stroke: "#1e293b", "stroke-width": "2.2"
+        }));
+        addArrowHead(orchGroup, mainCx + 18, mainCy - mainR - 3, Math.PI * 0.58);
+        addSketchText(orchGroup, mainCx + 42, diaCy + diaHalfH + 10, "Sim", { fontSize: 15, fontWeight: 700, fill: "#166534", anchor: "start" });
+
+        const mainDim = !matchesLlmFilter("neon", "N5") ? "node-dimmed" : "";
+        const mainNode = createSvgEl("g", {
+          class: `node-interactive ${mainDim} ${state.selectedNode === "bot_main" ? "node-selected" : ""}`,
+          "data-node-id": "bot_main"
+        });
+        mainNode.appendChild(createSvgEl("path", {
+          d: sketchyEllipsePath(mainCx, mainCy, mainR, mainR, 150),
+          fill: "#fecdd3", stroke: "#1e293b", "stroke-width": "2.5", class: "sketch-outline"
+        }));
+        addSketchText(mainNode, mainCx, mainCy, ["BOT", "MAIN"], { fontSize: 22, fontWeight: 700 });
+        // Badge pill next to BOT MAIN
+        mainNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(mainCx + mainR + 12, mainCy - 28, 224, 56, 12, 155),
+          fill: "#fff1f2", stroke: "#9f1239", "stroke-width": "1.6"
+        }));
+        addSketchText(mainNode, mainCx + mainR + 24, mainCy - 8, "N5 / P5 · gemini-neon · effort: high", { fontSize: 14, fontWeight: 700, fill: "#881337", anchor: "start" });
+        addSketchText(mainNode, mainCx + mainR + 24, mainCy + 13, "Blueprint · Jira/Confluence · Disparo Paralelo", { fontSize: 12.5, fontWeight: 500, fill: "#475569", anchor: "start" });
+        orchGroup.appendChild(mainNode);
+        pushExEllipse("bot_main", mainCx - mainR, mainCy - mainR, mainR * 2, mainR * 2, { backgroundColor: "#fecdd3" });
+        pushExText("bm_t", mainCx - 28, mainCy - 22, "BOT\nMAIN", 18, "center");
+
+        // Dashed README.md pill + Confluence + Jira + Github (Left Side)
+        const rmX = 196, rmY = mainCy - 96, rmW = 116, rmH = 38;
+        const rmNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "readme_pill" ? "node-selected" : ""}`,
+          "data-node-id": "readme_pill"
+        });
+        rmNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(rmX, rmY, rmW, rmH, 12, 160),
+          fill: "#ffffff", stroke: "#1e293b", "stroke-width": "1.9", "stroke-dasharray": "6 5", class: "sketch-outline"
+        }));
+        addSketchText(rmNode, rmX + rmW / 2, rmY + rmH / 2, "README.md", { fontSize: 16, fontWeight: 600 });
+        orchGroup.appendChild(rmNode);
+        pushExRect("readme_pill", rmX, rmY, rmW, rmH, { backgroundColor: "#ffffff", dashed: true });
+
+        const confX = 304, confY = mainCy - 46, confW = 138, confH = 44;
+        const confNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "confluence" ? "node-selected" : ""}`,
+          "data-node-id": "confluence"
+        });
+        confNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(confX, confY, confW, confH, 12, 165),
+          fill: "#bae6fd", stroke: "#1e293b", "stroke-width": "2", class: "sketch-outline"
+        }));
+        addSketchText(confNode, confX + confW / 2, confY + confH / 2, "Confluence / Wiki", { fontSize: 17, fontWeight: 600 });
+        orchGroup.appendChild(confNode);
+        pushExRect("confluence", confX, confY, confW, confH, { backgroundColor: "#bae6fd" });
+        pushExText("conf_t", confX + 12, confY + 12, "Confluence", 16);
+
+        const jiraX = 304, jiraY = mainCy + 22, jiraW = 138, jiraH = 44;
+        const jiraNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "jira" ? "node-selected" : ""}`,
+          "data-node-id": "jira"
+        });
+        jiraNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(jiraX, jiraY, jiraW, jiraH, 12, 170),
+          fill: "#bae6fd", stroke: "#1e293b", "stroke-width": "2", class: "sketch-outline"
+        }));
+        addSketchText(jiraNode, jiraX + jiraW / 2, jiraY + jiraH / 2, "Jira / Plane", { fontSize: 17, fontWeight: 600 });
+        orchGroup.appendChild(jiraNode);
+        pushExRect("jira", jiraX, jiraY, jiraW, jiraH, { backgroundColor: "#bae6fd" });
+        pushExText("jira_t", jiraX + 20, jiraY + 12, "Jira / Plane", 16);
+
+        const ghX = 160, ghY = mainCy - 26, ghW = 108, ghH = 74;
+        const ghNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "github" ? "node-selected" : ""}`,
+          "data-node-id": "github"
+        });
+        ghNode.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(ghX, ghY, ghW, ghH, 16, 175),
+          fill: "#bae6fd", stroke: "#1e293b", "stroke-width": "2.2", class: "sketch-outline"
+        }));
+        addSketchText(ghNode, ghX + ghW / 2, ghY + ghH / 2, "Github", { fontSize: 20, fontWeight: 700 });
+        orchGroup.appendChild(ghNode);
+        pushExRect("github", ghX, ghY, ghW, ghH, { backgroundColor: "#bae6fd" });
+        pushExText("gh_t", ghX + 26, ghY + 26, "Github", 18);
+
+        // Arrows BOT MAIN -> Confluence/Jira -> Github
+        orchGroup.appendChild(createSvgEl("path", { d: sketchyLinePath(mainCx - mainR + 2, mainCy - 14, confX + confW + 3, confY + confH / 2, 180), fill: "none", stroke: "#1e293b", "stroke-width": "1.9" }));
+        addArrowHead(orchGroup, confX + confW + 3, confY + confH / 2, Math.PI);
+        orchGroup.appendChild(createSvgEl("path", { d: sketchyLinePath(mainCx - mainR + 2, mainCy + 16, jiraX + jiraW + 3, jiraY + jiraH / 2, 185), fill: "none", stroke: "#1e293b", "stroke-width": "1.9" }));
+        addArrowHead(orchGroup, jiraX + jiraW + 3, jiraY + jiraH / 2, Math.PI);
+        orchGroup.appendChild(createSvgEl("path", { d: sketchyLinePath(confX - 2, confY + confH / 2, ghX + ghW + 3, ghY + 18, 190), fill: "none", stroke: "#1e293b", "stroke-width": "1.9" }));
+        addArrowHead(orchGroup, ghX + ghW + 3, ghY + 18, Math.PI * 0.9);
+        orchGroup.appendChild(createSvgEl("path", { d: sketchyLinePath(jiraX - 2, jiraY + jiraH / 2, ghX + ghW + 3, ghY + ghH - 16, 195), fill: "none", stroke: "#1e293b", "stroke-width": "1.9" }));
+        addArrowHead(orchGroup, ghX + ghW + 3, ghY + ghH - 16, -Math.PI * 0.9);
+
+        // REPO - PROJETO block (left, neatly above bus)
+        const repoX = 96, repoY = ideY + 4;
+        const repoNode = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "repo_projeto" ? "node-selected" : ""}`,
+          "data-node-id": "repo_projeto"
+        });
+        addSketchText(repoNode, repoX, repoY, "REPO - PROJETO", { fontSize: 18, fontWeight: 700, anchor: "start" });
+        repoNode.appendChild(createSvgEl("path", {
+          d: sketchyLinePath(repoX, repoY + 12, repoX + 160, repoY + 12, 200),
+          fill: "none", stroke: "#0f172a", "stroke-width": "3"
+        }));
+        ECOSYSTEM_DATA.repoFiles.forEach((fname, idx) => {
+          addSketchText(repoNode, repoX, repoY + 34 + idx * 21, fname, { fontSize: 16, fontWeight: 500, fill: "#1e293b", anchor: "start" });
+        });
+        orchGroup.appendChild(repoNode);
+
+        // Right-Side Panel: Matriz N0-N5 & Effort (Compact Overview)
+        const distX = 910, distY = userY + 6, distW = 920, distH = 384;
+        const distGroup = createSvgEl("g", {
+          class: `node-interactive ${state.selectedNode === "cost_panel" ? "node-selected" : ""}`,
+          "data-node-id": "cost_panel"
+        });
+        distGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(distX, distY, distW, distH, 22, 210),
+          fill: "#f8fafc", stroke: "#1e293b", "stroke-width": "2.1", class: "sketch-outline"
+        }));
+        addSketchText(distGroup, distX + 24, distY + 26, "Matriz de Alocação Cognitiva · LLM × Effort × Custo (P0–P5)", {
+          fontSize: 20, fontWeight: 700, anchor: "start"
+        });
+
+        ECOSYSTEM_DATA.profilesMatrix.forEach((item, idx) => {
+          const rowY = distY + 54 + idx * 52;
+          const st = TIER_STYLES[item.family];
+          // Tier pill
+          distGroup.appendChild(createSvgEl("path", {
+            d: sketchyRoundRectPath(distX + 22, rowY - 4, 86, 24, 8, 215 + idx),
+            fill: st.bg, stroke: st.stroke, "stroke-width": "1.5"
+          }));
+          addSketchText(distGroup, distX + 65, rowY + 8, `${item.tier} / ${item.profile}`, { fontSize: 14, fontWeight: 700, fill: st.text });
+
+          addSketchText(distGroup, distX + 120, rowY + 8, `${item.llm}  ·  effort: ${item.effort}  ·  T=${item.temp}`, {
+            fontSize: 14.5, fontWeight: 700, fill: "#0f172a", anchor: "start"
+          });
+
+          // Bar
+          const barX = distX + 610, barY = rowY - 4, barMaxW = 284, barH = 22;
+          distGroup.appendChild(createSvgEl("path", {
+            d: sketchyRoundRectPath(barX, barY, barMaxW, barH, 7, 225 + idx),
+            fill: "#e2e8f0", stroke: "#1e293b", "stroke-width": "1.4"
+          }));
+          const fillW = Math.max(38, (item.pct / 45) * barMaxW);
+          distGroup.appendChild(createSvgEl("path", {
+            d: sketchyRoundRectPath(barX, barY, fillW, barH, 7, 245 + idx),
+            fill: st.bg, stroke: st.stroke, "stroke-width": "1.4"
+          }));
+          addSketchText(distGroup, barX + fillW / 2, barY + barH / 2 + 1, item.share, { fontSize: 12.5, fontWeight: 700, fill: st.text });
+
+          addSketchText(distGroup, distX + 24, rowY + 30, item.desc, {
+            fontSize: 12.5, fontWeight: 500, fill: "#475569", anchor: "start"
+          });
+        });
+        orchGroup.appendChild(distGroup);
+
+        // Clean Left Dispatch Bus from BOT MAIN down to all 3 Squads
+        busStartY = mainCy + mainR + 28;
+        orchGroup.appendChild(createSvgEl("path", {
+          d: `M ${mainCx} ${mainCy + mainR + 2} L ${mainCx} ${busStartY} L ${busLeftX} ${busStartY}`,
+          fill: "none", stroke: "#1e293b", "stroke-width": "2.4"
+        }));
+        addSketchText(orchGroup, 300, busStartY - 12, "Disparo Paralelo · Divisão e Conquista (3 Squads Simultâneas)", {
+          fontSize: 14.5, fontWeight: 700, fill: "#0f172a"
+        });
+
+        svgEl.appendChild(orchGroup);
+        currentY = busStartY + 26;
+      } else if (state.filter === "finops") {
+        // Dedicated Matrix View
+        const finGroup = createSvgEl("g", { class: "sketch-shadow" });
+        const boxX = 90, boxY = currentY, boxW = 1740, boxH = 560;
+        finGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(boxX, boxY, boxW, boxH, 26, 300),
+          fill: "#f8fafc", stroke: "#1e293b", "stroke-width": "2.2"
+        }));
+        addSketchText(finGroup, boxX + 32, boxY + 36, "MATRIZ COMPLETA DE HIPERPARÂMETROS, EFFORT & FINOPS (P0–P5)", {
+          fontSize: 24, fontWeight: 700, anchor: "start"
+        });
+        addSketchText(finGroup, boxX + 32, boxY + 64, ECOSYSTEM_DATA.meta.goldenRule, {
+          fontSize: 15.5, fontWeight: 500, fill: "#334155", anchor: "start"
+        });
+
+        ECOSYSTEM_DATA.profilesMatrix.forEach((item, idx) => {
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          const cardX = boxX + 32 + col * 566;
+          const cardY = boxY + 96 + row * 218;
+          const cardW = 542;
+          const cardH = 198;
+          const st = TIER_STYLES[item.family];
+          finGroup.appendChild(createSvgEl("path", {
+            d: sketchyRoundRectPath(cardX, cardY, cardW, cardH, 18, 310 + idx),
+            fill: st.bg, stroke: st.stroke, "stroke-width": "2.1"
+          }));
+          addSketchText(finGroup, cardX + 22, cardY + 32, `${item.tier} / ${item.profile}  ·  ${item.share}`, {
+            fontSize: 22, fontWeight: 700, fill: st.text, anchor: "start"
+          });
+          addSketchText(finGroup, cardX + 22, cardY + 60, `LLM: ${item.llm}   |   effort: ${item.effort}   |   temp: ${item.temp}`, {
+            fontSize: 15, fontWeight: 700, fill: "#0f172a", anchor: "start"
+          });
+          addSketchText(finGroup, cardX + 22, cardY + 114, wrapSketchLines(item.desc, 56, 3), {
+            fontSize: 15.5, fontWeight: 500, fill: "#1e293b", anchor: "start", lineHeight: 22
+          });
+        });
+
+        svgEl.appendChild(finGroup);
+        currentY += boxH + 40;
+      }
+
+      // =====================================================================
+      // 2. SQUADS -> BOTS -> SUBAGENTS (With LLM + Effort Pills!)
+      // =====================================================================
+      const squadMidYs = [];
+      const squadX = 90;
+      const squadW = 1740;
+
+      squadsToRender.forEach((squad, sIdx) => {
+        const botCount = squad.bots.length;
+        const colW = (squadW - 64) / botCount;
+        const maxSubs = Math.max(...squad.bots.map((b) => b.subagents.length));
+        const subRowHeight = 96;
+        const headerBoxHeight = 164;
+        const squadH = headerBoxHeight + maxSubs * subRowHeight + 24;
+
+        const squadMidY = currentY + squadH / 2;
+        squadMidYs.push(squadMidY);
+
+        const squadGroup = createSvgEl("g", { class: "sketch-shadow" });
+
+        // Squad Rounded Container
+        squadGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(squadX, currentY, squadW, squadH, 26, 420 + sIdx),
+          fill: "#ffffff", stroke: "#1e293b", "stroke-width": "2.2"
+        }));
+
+        // Accent strip + Squad Title + Doc Badge
+        squadGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(squadX + 22, currentY + 14, 18, 28, 6, 440 + sIdx),
+          fill: squad.accent, stroke: "#1e293b", "stroke-width": "1.6"
+        }));
+        addSketchText(squadGroup, squadX + 52, currentY + 29, squad.name, { fontSize: 24, fontWeight: 700, anchor: "start" });
+        addSketchText(squadGroup, squadX + 270, currentY + 30, `— ${squad.tagline}`, { fontSize: 16, fontWeight: 500, fill: "#475569", anchor: "start" });
+
+        // Doc output pill on top right of Squad box
+        squadGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(squadX + squadW - 210, currentY + 14, 188, 28, 10, 450 + sIdx),
+          fill: "#f8fafc", stroke: "#64748b", "stroke-width": "1.4", "stroke-dasharray": "5 4"
+        }));
+        addSketchText(squadGroup, squadX + squadW - 116, currentY + 28, `Docs: ${squad.docFile}`, { fontSize: 14, fontWeight: 600, fill: "#334155" });
+
+        pushExRect(`squad_${squad.id}`, squadX, currentY, squadW, squadH, { backgroundColor: "#ffffff" });
+        pushExText(`sq_t_${squad.id}`, squadX + 44, currentY + 14, `${squad.name} — ${squad.tagline}`, 20);
+
+        // Render each Bot + Subagents
+        squad.bots.forEach((bot, bIdx) => {
+          const colLeft = squadX + 32 + colW * bIdx;
+          const colCenterX = colLeft + colW / 2;
+          const botCy = currentY + 94;
+          const botR = 36;
+          const botSt = TIER_STYLES[bot.family];
+          const botDim = !matchesLlmFilter(bot.family, bot.tier) ? "node-dimmed" : "";
+
+          const botGroup = createSvgEl("g", {});
+
+          // Bot Circle (clickable)
+          const botHeader = createSvgEl("g", {
+            class: `node-interactive ${botDim} ${state.selectedNode === bot.id ? "node-selected" : ""}`,
+            "data-node-id": bot.id
+          });
+          botHeader.appendChild(createSvgEl("path", {
+            d: sketchyEllipsePath(colCenterX, botCy, botR, botR, 500 + sIdx * 30 + bIdx),
+            fill: botSt.bg, stroke: botSt.stroke, "stroke-width": "2.2", class: "sketch-outline"
+          }));
+          addSketchText(botHeader, colCenterX, botCy, bot.shortLabel, { fontSize: 16, fontWeight: 700, fill: "#0f172a" });
+
+          // Bot LLM + Effort Pill directly below circle
+          const pillW = 248, pillH = 22;
+          botHeader.appendChild(createSvgEl("path", {
+            d: sketchyRoundRectPath(colCenterX - pillW / 2, botCy + botR + 6, pillW, pillH, 9, 520 + sIdx * 20 + bIdx),
+            fill: botSt.bg, stroke: botSt.stroke, "stroke-width": "1.3"
+          }));
+          addSketchText(botHeader, colCenterX, botCy + botR + 17, `${bot.tier} · ${bot.llm} · effort: ${bot.effort}`, {
+            fontSize: 12.5, fontWeight: 700, fill: botSt.text
+          });
+          botGroup.appendChild(botHeader);
+
+          pushExEllipse(`bot_${bot.id}`, colCenterX - botR, botCy - botR, botR * 2, botR * 2, { backgroundColor: botSt.bg, strokeColor: botSt.stroke });
+          pushExText(`bot_t_${bot.id}`, colCenterX - 30, botCy - 18, bot.shortLabel, 14, "center");
+          pushExText(`bot_m_${bot.id}`, colCenterX - 95, botCy + botR + 8, `${bot.tier} · ${bot.llm} · ${bot.effort}`, 11, "center");
+
+          // Vertical Tree Spine
+          const treeTopY = botCy + botR + 36;
+          const bracketX = colLeft + 14;
+          const lastSubMidY = treeTopY + (bot.subagents.length - 1) * subRowHeight + 40;
+          botGroup.appendChild(createSvgEl("path", {
+            d: sketchyLinePath(bracketX, treeTopY - 4, bracketX, lastSubMidY, 600 + sIdx * 30 + bIdx),
+            fill: "none", stroke: "#334155", "stroke-width": "1.8"
+          }));
+
+          // Subagents Cards
+          bot.subagents.forEach((sub, subIdx) => {
+            const subY = treeTopY + subIdx * subRowHeight;
+            const subId = `${bot.id}__${sub.name}`;
+            const subSt = TIER_STYLES[sub.family];
+            const subDim = !matchesLlmFilter(sub.family, sub.tier) ? "node-dimmed" : "";
+
+            const cardX = bracketX + 12;
+            const cardW = colW - 34;
+            const cardH = subRowHeight - 10;
+
+            const subNode = createSvgEl("g", {
+              class: `node-interactive ${subDim} ${state.selectedNode === subId ? "node-selected" : ""}`,
+              "data-node-id": subId
+            });
+
+            // Horizontal connector tick
+            subNode.appendChild(createSvgEl("path", {
+              d: sketchyLinePath(bracketX, subY + cardH / 2, cardX, subY + cardH / 2, 700 + subIdx * 13 + bIdx),
+              fill: "none", stroke: "#334155", "stroke-width": "1.6"
+            }));
+
+            // Clean sketchy subagent mini-card
+            subNode.appendChild(createSvgEl("path", {
+              d: sketchyRoundRectPath(cardX, subY, cardW, cardH, 12, 750 + sIdx * 50 + bIdx * 10 + subIdx),
+              fill: "#fbfdff", stroke: "#cbd5e1", "stroke-width": "1.5", class: "sketch-outline"
+            }));
+
+            // Left color accent bar indicating LLM family
+            subNode.appendChild(createSvgEl("path", {
+              d: sketchyRoundRectPath(cardX + 3, subY + 6, 5, cardH - 12, 3, 780 + subIdx),
+              fill: subSt.bg, stroke: subSt.stroke, "stroke-width": "1"
+            }));
+
+            // Subagent Name
+            addSketchText(subNode, cardX + 15, subY + 17, sub.name, {
+              fontSize: 15.5, fontWeight: 700, fill: "#0f172a", anchor: "start"
+            });
+
+            // LLM + Effort Badge Pill (top-right inside card)
+            const badgeText = `${sub.tier} · ${sub.llm.replace("gemini-", "")} · ${sub.effort.replace(" (0-token)", "")}`;
+            const bPillW = Math.min(205, Math.max(122, badgeText.length * 6.5));
+            const bPillX = cardX + cardW - bPillW - 7;
+            subNode.appendChild(createSvgEl("path", {
+              d: sketchyRoundRectPath(bPillX, subY + 6, bPillW, 20, 7, 810 + subIdx),
+              fill: subSt.bg, stroke: subSt.stroke, "stroke-width": "1.1"
+            }));
+            addSketchText(subNode, bPillX + bPillW / 2, subY + 16, badgeText, {
+              fontSize: 11.5, fontWeight: 700, fill: subSt.text
+            });
+
+            // Subagent Responsibility (2 clean lines max, zero overflow)
+            const wrapped = wrapSketchLines(sub.responsibility, 48, 2);
+            addSketchText(subNode, cardX + 15, subY + 49, wrapped, {
+              fontSize: 13.5, fontWeight: 500, fill: "#334155", anchor: "start", lineHeight: 17
+            });
+
+            botGroup.appendChild(subNode);
+            pushExRect(`sub_${subId}`, cardX, subY, cardW, cardH, { backgroundColor: "#ffffff", strokeColor: "#94a3b8", strokeWidth: 1 });
+            pushExText(`sub_t_${subId}`, cardX + 10, subY + 6, `${sub.name} [${badgeText}]\n${sub.responsibility}`, 12);
+          });
+
+          squadGroup.appendChild(botGroup);
+        });
+
+        svgEl.appendChild(squadGroup);
+        currentY += squadH + 28;
+      });
+
+      // Draw Left Dispatch Bus & Right Collect Bus in Full View
+      if (showTop && squadMidYs.length > 0) {
+        const busGroup = createSvgEl("g", { class: "sketch-shadow" });
+        const lastSquadMidY = squadMidYs[squadMidYs.length - 1];
+
+        // Vertical Left Bus from BOT MAIN
+        busGroup.appendChild(createSvgEl("path", {
+          d: `M ${busLeftX} ${busStartY} L ${busLeftX} ${lastSquadMidY}`,
+          fill: "none", stroke: "#1e293b", "stroke-width": "2.4"
+        }));
+        squadMidYs.forEach((my) => {
+          busGroup.appendChild(createSvgEl("path", {
+            d: `M ${busLeftX} ${my} L ${squadX - 4} ${my}`,
+            fill: "none", stroke: "#1e293b", "stroke-width": "2.2"
+          }));
+          addArrowHead(busGroup, squadX - 4, my, 0);
+        });
+
+        // Vertical Right Collect Bus into Unificação/QA/Deploy
+        const firstSquadMidY = squadMidYs[0];
+        const bottomStartY = currentY + 18;
+        busGroup.appendChild(createSvgEl("path", {
+          d: `M ${busRightX} ${firstSquadMidY} L ${busRightX} ${bottomStartY + 42} L 1806 ${bottomStartY + 42}`,
+          fill: "none", stroke: "#1e293b", "stroke-width": "2.4"
+        }));
+        squadMidYs.forEach((my) => {
+          busGroup.appendChild(createSvgEl("path", {
+            d: `M ${squadX + squadW + 2} ${my} L ${busRightX} ${my}`,
+            fill: "none", stroke: "#1e293b", "stroke-width": "2.2"
+          }));
+        });
+        svgEl.appendChild(busGroup);
+      }
+
+      // =====================================================================
+      // 3. DELIVERY CLOSING CYCLE (QA/UX -> Homolog -> Gate 2 Deploy -> Obs & Lineage -> Entrega)
+      // =====================================================================
+      if (showBottomCycle) {
+        const closeGroup = createSvgEl("g", { class: "sketch-shadow" });
+        const boxY = currentY + 18;
+        const boxH = 166;
+
+        // Outer Dashed Container for Closing Pipeline
+        closeGroup.appendChild(createSvgEl("path", {
+          d: sketchyRoundRectPath(squadX, boxY, squadW, boxH, 24, 900),
+          fill: "#f8fafc", stroke: "#334155", "stroke-width": "2", "stroke-dasharray": "8 6"
+        }));
+        addSketchText(closeGroup, squadX + 24, boxY + 24, "FECHAMENTO DO CICLO DE OPERAÇÕES — QA/UX, HOMOLOGAÇÃO, DEPLOY, OBSERVABILIDADE & LINEAGE", {
+          fontSize: 17, fontWeight: 700, fill: "#0f172a", anchor: "start"
+        });
+
+        const stages = [
+          { id: "entrega_final", x: 118, w: 224, fill: "#bbf7d0", title: "Entrega Final", sub: "Relatório + Jira/Confluence", meta: "N2 · Flash · low" },
+          { id: "obs_lineage",   x: 392, w: 254, fill: "#bae6fd", title: "Observabilidade & Lineage", sub: "BQ Metrics · Dataplex · Alertas", meta: "N0 + N2 · Flash · low" },
+          { id: "deploy_exec",   x: 696, w: 230, fill: "#fde68a", title: "Deploy & Go-Live (CD)", sub: "TF Apply · Cloud Run · Pull VM", meta: "N3 · Hydrogen · med" },
+          { id: "deploy_gate",   x: 976, w: 186, fill: "#fce48e", diamond: true, title: "Deploy\naprovado?", sub: "Gate 2" },
+          { id: "homolog_gate",  x: 1212, w: 196, fill: "#fce48e", diamond: true, title: "Homologado\nvs Escopo?", sub: "Refatora se Não" },
+          { id: "unificacao",    x: 1458, w: 344, fill: "#fde68a", title: "Unificação + QA & UX + Evals", sub: "189+6+11 Testes · Golden Sets · UI/UX", meta: "N0 + N3 · Hydrogen · med" }
+        ];
+
+        const centerY = boxY + 98;
+        stages.forEach((st, idx) => {
+          const g = createSvgEl("g", {
+            class: `node-interactive ${state.selectedNode === st.id ? "node-selected" : ""}`,
+            "data-node-id": st.id
+          });
+
+          if (st.diamond) {
+            const cx = st.x + st.w / 2;
+            g.appendChild(createSvgEl("path", {
+              d: sketchyDiamondPath(cx, centerY, st.w / 2, 48, 920 + idx),
+              fill: st.fill, stroke: "#1e293b", "stroke-width": "2.1", class: "sketch-outline"
+            }));
+            addSketchText(g, cx, centerY, st.title, { fontSize: 15.5, fontWeight: 700 });
+            pushExDiamond(st.id, st.x, centerY - 48, st.w, 96, { backgroundColor: st.fill });
+          } else {
+            const ry = centerY - 42;
+            const rh = 84;
+            g.appendChild(createSvgEl("path", {
+              d: sketchyRoundRectPath(st.x, ry, st.w, rh, 14, 920 + idx),
+              fill: st.fill, stroke: "#1e293b", "stroke-width": "2.1", class: "sketch-outline"
+            }));
+            addSketchText(g, st.x + st.w / 2, ry + 24, st.title, { fontSize: 16.5, fontWeight: 700 });
+            addSketchText(g, st.x + st.w / 2, ry + 46, st.sub, { fontSize: 13, fontWeight: 500, fill: "#334155" });
+            addSketchText(g, st.x + st.w / 2, ry + 67, st.meta, { fontSize: 12, fontWeight: 700, fill: "#0f172a" });
+            pushExRect(st.id, st.x, ry, st.w, rh, { backgroundColor: st.fill });
+            pushExText(`${st.id}_t`, st.x + 12, ry + 12, `${st.title}\n${st.meta}`, 14);
+          }
+
+          closeGroup.appendChild(g);
+
+          // Right-to-left arrows (flowing from Unificação on right to Entrega Final on left)
+          if (idx > 0) {
+            const prev = stages[idx - 1];
+            const fromX = st.x - 2;
+            const toX = prev.x + prev.w + 4;
+            closeGroup.appendChild(createSvgEl("path", {
+              d: sketchyLinePath(fromX, centerY, toX, centerY, 960 + idx),
+              fill: "none", stroke: "#1e293b", "stroke-width": "2.1"
+            }));
+            addArrowHead(closeGroup, toX, centerY, Math.PI);
+          }
+        });
+
+        // Arrow entering Unificação from Right Collect Bus
+        addArrowHead(closeGroup, 1805, boxY + 42, Math.PI);
+
+        svgEl.appendChild(closeGroup);
+        currentY = boxY + boxH + 40;
+      }
+
+      const finalHeight = Math.max(currentY + 40, 860);
+      state.canvasW = canvasWidth;
+      state.canvasH = finalHeight;
+      svgEl.setAttribute("width", canvasWidth);
+      svgEl.setAttribute("height", finalHeight);
+      svgEl.setAttribute("viewBox", `0 0 ${canvasWidth} ${finalHeight}`);
+
+      attachNodeClickListeners();
+    }
+
+    /**
+     * =========================================================================
+     * INSPECTOR DRAWER RESOLUTION
+     * =========================================================================
+     */
+    function resolveNodePayload(nodeId) {
+      if (ECOSYSTEM_DATA.nodesInfo[nodeId]) {
+        const n = ECOSYSTEM_DATA.nodesInfo[nodeId];
+        return {
+          badge: n.badge,
+          title: n.title,
+          subtitle: n.subtitle,
+          description: n.description,
+          hyper: n.llm ? { tier: n.tier, llm: n.llm, effort: n.effort, temp: n.temp } : null,
+          repos: n.repos || null,
+          subagents: null,
+          copyText: `node: ${n.title}\nbadge: ${n.badge}\ndescription: ${n.description}\nrepos: ${(n.repos || []).join(", ")}`
+        };
+      }
+
+      if (nodeId === "cost_panel") {
+        return {
+          badge: "FinOps · Matriz P0–P5",
+          title: "Distribuição Cognitiva & Effort",
+          subtitle: "40% N0 · 30% Flash · 25% Hydrogen · 5% Neon",
+          description: ECOSYSTEM_DATA.profilesMatrix.map((p) => `${p.tier}/${p.profile} (${p.llm}, effort=${p.effort}, T=${p.temp}, ${p.share}): ${p.desc}`).join(" | "),
+          hyper: null,
+          repos: ["MAIN/routing/llm_criticality_matrix.yaml", "MAIN/routing/hyperparameter_profiles.yaml", "MAIN/routing/escalation_ladder.yaml"],
+          subagents: null,
+          copyText: ECOSYSTEM_DATA.profilesMatrix.map((p) => `${p.tier} (${p.profile}) | ${p.llm} | effort=${p.effort} | temp=${p.temp} | ${p.share} — ${p.desc}`).join("\n")
+        };
+      }
+
+      for (const squad of ECOSYSTEM_DATA.squads) {
+        for (const bot of squad.bots) {
+          if (bot.id === nodeId) {
+            return {
+              badge: `${squad.name} · ${bot.tier}`,
+              title: bot.name,
+              subtitle: `Bot Líder de Subárea · ${bot.subagents.length} Subagents`,
+              description: bot.role,
+              hyper: { tier: bot.tier, llm: bot.llm, effort: bot.effort, temp: bot.temp },
+              repos: bot.repos,
+              subagents: bot.subagents.map((s) => ({ ...s, nodeId: `${bot.id}__${s.name}` })),
+              copyText: `squad: ${squad.name}\nbot: ${bot.name}\ntier: ${bot.tier}\nllm: ${bot.llm}\neffort: ${bot.effort}\ntemp: ${bot.temp}\nrole: ${bot.role}\nsubagents:\n${bot.subagents.map((s) => `  - ${s.name}: [${s.tier} | ${s.llm} | effort=${s.effort}] ${s.responsibility}`).join("\n")}`
+            };
+          }
+          for (const sub of bot.subagents) {
+            const subKey = `${bot.id}__${sub.name}`;
+            if (subKey === nodeId) {
+              return {
+                badge: `${squad.name} · ${sub.tier}`,
+                title: sub.name,
+                subtitle: `Subagent sob ${bot.name} (${bot.llm} · ${bot.effort})`,
+                description: sub.responsibility,
+                hyper: { tier: sub.tier, llm: sub.llm, effort: sub.effort, temp: sub.temp },
+                repos: sub.repos,
+                subagents: null,
+                copyText: `squad: ${squad.name}\nbot_leader: ${bot.name}\nsubagent: ${sub.name}\ntier: ${sub.tier}\nllm: ${sub.llm}\neffort: ${sub.effort}\ntemp: ${sub.temp}\nresponsibility: ${sub.responsibility}\nrepos: ${(sub.repos || []).join(", ")}`
+              };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function openInspector(nodeId) {
+      const payload = resolveNodePayload(nodeId);
+      if (!payload) return;
+      state.selectedNode = nodeId;
+      renderEcosystem();
+
+      document.getElementById("drawer-badge").textContent = payload.badge;
+      document.getElementById("drawer-title").textContent = payload.title;
+      document.getElementById("drawer-subtitle").textContent = payload.subtitle;
+      document.getElementById("drawer-description").textContent = payload.description;
+      document.getElementById("drawer-rule-text").textContent = ECOSYSTEM_DATA.meta.goldenRule;
+
+      const hyperSec = document.getElementById("drawer-hyper-section");
+      if (payload.hyper) {
+        hyperSec.classList.remove("hidden");
+        document.getElementById("drawer-llm").textContent = payload.hyper.llm;
+        document.getElementById("drawer-effort").textContent = payload.hyper.effort;
+        document.getElementById("drawer-tier").textContent = payload.hyper.tier;
+        document.getElementById("drawer-temp").textContent = payload.hyper.temp;
+      } else {
+        hyperSec.classList.add("hidden");
+      }
+
+      const reposSec = document.getElementById("drawer-repos-section");
+      const reposList = document.getElementById("drawer-repos-list");
+      reposList.innerHTML = "";
+      if (payload.repos && payload.repos.length > 0) {
+        reposSec.classList.remove("hidden");
+        payload.repos.forEach((r) => {
+          const chip = document.createElement("span");
+          chip.className = "font-mono text-[11px] px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700";
+          chip.textContent = r;
+          reposList.appendChild(chip);
+        });
+      } else {
+        reposSec.classList.add("hidden");
+      }
+
+      const subSec = document.getElementById("drawer-subagents-section");
+      const subList = document.getElementById("drawer-subagents-list");
+      subList.innerHTML = "";
+      if (payload.subagents && payload.subagents.length > 0) {
+        subSec.classList.remove("hidden");
+        payload.subagents.forEach((s) => {
+          const st = TIER_STYLES[s.family];
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "w-full text-left border border-slate-200 bg-white rounded-2xl p-3 hover:border-sky-400 transition";
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-xs font-bold text-slate-900">${s.name}</span>
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full" style="background:${st.bg};color:${st.text};border:1px solid ${st.stroke}">${s.tier} · ${s.llm} · ${s.effort}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${s.responsibility}</p>
+          `;
+          item.addEventListener("click", () => openInspector(s.nodeId));
+          subList.appendChild(item);
+        });
+      } else {
+        subSec.classList.add("hidden");
+      }
+
+      document.getElementById("btn-copy-node-spec").dataset.copyPayload = payload.copyText;
+      drawerEl.classList.remove("translate-x-[115%]");
+      drawerEl.classList.add("translate-x-0");
+    }
+
+    function closeInspector() {
+      drawerEl.classList.remove("translate-x-0");
+      drawerEl.classList.add("translate-x-[115%]");
+      state.selectedNode = null;
+      renderEcosystem();
+    }
+
+    function attachNodeClickListeners() {
+      document.querySelectorAll("[data-node-id]").forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          if (state.dragMoved) return;
+          ev.stopPropagation();
+          openInspector(el.getAttribute("data-node-id"));
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * PAN, CURSOR-CENTERED ZOOM & CONTROLS
+     * =========================================================================
+     */
+    viewportEl.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      state.isDragging = true;
+      state.dragMoved = false;
+      state.dragStartX = e.clientX - state.panX;
+      state.dragStartY = e.clientY - state.panY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!state.isDragging) return;
+      const nextX = e.clientX - state.dragStartX;
+      const nextY = e.clientY - state.dragStartY;
+      if (Math.abs(nextX - state.panX) > 3 || Math.abs(nextY - state.panY) > 3) state.dragMoved = true;
+      state.panX = nextX;
+      state.panY = nextY;
+      applyTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      state.isDragging = false;
+      setTimeout(() => { state.dragMoved = false; }, 20);
+    });
+
+    viewportEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = viewportEl.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const prevScale = state.scale;
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      const nextScale = Math.min(1.9, Math.max(0.25, Number((prevScale * factor).toFixed(3))));
+      state.panX = mx - ((mx - state.panX) / prevScale) * nextScale;
+      state.panY = my - ((my - state.panY) / prevScale) * nextScale;
+      state.scale = nextScale;
+      applyTransform();
+    }, { passive: false });
+
+    document.getElementById("btn-zoom-in").addEventListener("click", () => {
+      state.scale = Math.min(1.9, Number((state.scale + 0.1).toFixed(2)));
+      applyTransform();
+    });
+
+    document.getElementById("btn-zoom-out").addEventListener("click", () => {
+      state.scale = Math.max(0.25, Number((state.scale - 0.1).toFixed(2)));
+      applyTransform();
+    });
+
+    document.getElementById("btn-zoom-reset").addEventListener("click", () => {
+      state.scale = 0.8;
+      state.panX = 28;
+      state.panY = 72;
+      applyTransform();
+    });
+
+    document.getElementById("btn-zoom-fit").addEventListener("click", fitToViewport);
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.className = "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-700 hover:bg-slate-100";
+        });
+        btn.className = "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-900 text-white";
+        renderEcosystem();
+        fitToViewport();
+      });
+    });
+
+    document.querySelectorAll(".llm-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.llmFilter = btn.getAttribute("data-llm");
+        document.querySelectorAll(".llm-btn").forEach((b) => b.classList.remove("ring-2", "ring-slate-900"));
+        btn.classList.add("ring-2", "ring-slate-900");
+        renderEcosystem();
+      });
+    });
+
+    document.getElementById("btn-close-drawer").addEventListener("click", closeInspector);
+    viewportEl.addEventListener("click", () => { if (!state.dragMoved && state.selectedNode) closeInspector(); });
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (_) { showToast("Erro ao copiar."); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("btn-copy-node-spec").addEventListener("click", (e) => {
+      copyText(e.currentTarget.dataset.copyPayload || "", "Especificação copiada!");
+    });
+
+    document.getElementById("btn-copy-excalidraw").addEventListener("click", () => {
+      copyText(JSON.stringify(buildExcalidrawJson(), null, 2), "Excalidraw JSON copiado! Cole em excalidraw.com");
+    });
+
+    document.getElementById("btn-dl-excalidraw").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(buildExcalidrawJson(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "permaneo-ecossistema-v2.excalidraw";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Arquivo .excalidraw baixado!");
+    });
+
+    document.getElementById("btn-dl-svg").addEventListener("click", () => {
+      const svgString = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "permaneo-ecossistema-v2.svg";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("SVG vetorial exportado!");
+    });
+
+    document.getElementById("btn-dl-png").addEventListener("click", () => {
+      const svgString = new XMLSerializer().serializeToString(svgEl);
+      const w = parseFloat(svgEl.getAttribute("width")) || state.canvasW;
+      const h = parseFloat(svgEl.getAttribute("height")) || state.canvasH;
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgString], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = w * 2;
+        canvas.height = h * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((pngBlob) => {
+          if (!pngBlob) return;
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement("a");
+          a.href = pngUrl;
+          a.download = "permaneo-ecossistema-v2.png";
+          a.click();
+          URL.revokeObjectURL(pngUrl);
+          showToast("PNG 2x exportado!");
+        }, "image/png");
+      };
+      img.src = url;
+    });
+
+    // Boot
+    renderEcosystem();
+    fitToViewport();
+  </script>
+</body>
+</html>
