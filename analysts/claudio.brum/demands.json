@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "claudio.brum",
+  "area": "Engenharia de Dados & Ingestao",
+  "squad": "Squad DataOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-1410",
+      "epic_key": "PLI-1410",
+      "title": "Pipelines Batch Cloud Run & DAGs Airflow BRT",
+      "status": "Backlog",
+      "priority": "P1",
+      "progress_pct": 40,
+      "recommended_bot": "bot_ingestao",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "medium"
+    }
+  ]
+}

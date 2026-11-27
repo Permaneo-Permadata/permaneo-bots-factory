@@ -1,0 +1,7 @@
+analyst_slug: guilherme.pandur
+area: Infraestrutura GCP, DevOps & Owners
+default_squad: Squad DevOps
+global_instructions: ../../global_instructions/SQUADS_CATALOG.yaml
+plane_integration:
+  source: baseline-catalog-offline
+  synced_at: '2026-11-27T20:24:56.484124+00:00'

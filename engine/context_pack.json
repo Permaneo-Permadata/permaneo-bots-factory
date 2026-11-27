@@ -1,0 +1,66 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at": "2026-11-27T20:24:56.720473+00:00",
+  "squads": {
+    "Squad DevOps": {
+      "doc": "DevOps.md",
+      "bots_count": 4,
+      "subagents_count": 14
+    },
+    "Squad DataOps": {
+      "doc": "DataOps.md",
+      "bots_count": 4,
+      "subagents_count": 12
+    },
+    "Squad IAOps & MLOps": {
+      "doc": "IAOps.md",
+      "bots_count": 4,
+      "subagents_count": 12
+    }
+  },
+  "analysts": {
+    "total": 8,
+    "analysts": [
+      {
+        "slug": "vinicius.pinheiro",
+        "squad": "Squad IAOps & MLOps",
+        "open_demands": 2
+      },
+      {
+        "slug": "vinicius.nascimento",
+        "squad": "Squad DataOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "guilherme.pandur",
+        "squad": "Squad DevOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "claudio.brum",
+        "squad": "Squad DataOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "isabela.portella",
+        "squad": "Squad DataOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "lucas.silva",
+        "squad": "Squad IAOps & MLOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "yuri.nogueira",
+        "squad": "Squad DevOps",
+        "open_demands": 1
+      },
+      {
+        "slug": "felipe.sousa",
+        "squad": "Squad Comercial",
+        "open_demands": 1
+      }
+    ]
+  }
+}

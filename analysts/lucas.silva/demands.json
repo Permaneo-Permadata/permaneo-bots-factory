@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "lucas.silva",
+  "area": "Engenharia & Automacoes IAOps",
+  "squad": "Squad IAOps & MLOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-1512",
+      "epic_key": "PLI-1512",
+      "title": "Evals Golden Set & Guardrails AST",
+      "status": "Backlog",
+      "priority": "P2",
+      "progress_pct": 30,
+      "recommended_bot": "bot_evals_qa",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "medium"
+    }
+  ]
+}

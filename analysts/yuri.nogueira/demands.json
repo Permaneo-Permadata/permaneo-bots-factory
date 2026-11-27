@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "yuri.nogueira",
+  "area": "DevOps, CI/CD & Host-Ops",
+  "squad": "Squad DevOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PTI-1055",
+      "epic_key": "PTI-1055",
+      "title": "Watchdog Containers & Pipeline Pull-CD VM",
+      "status": "Em andamento",
+      "priority": "P1",
+      "progress_pct": 75,
+      "recommended_bot": "bot_obs_sre",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "medium"
+    }
+  ]
+}

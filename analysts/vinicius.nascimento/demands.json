@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "vinicius.nascimento",
+  "area": "Engenharia de Dados & Governanca",
+  "squad": "Squad DataOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PLI-1547",
+      "epic_key": "PLI-1547",
+      "title": "Governanca dbt Barreira 2 & Model Agent A2A",
+      "status": "Em andamento",
+      "priority": "P0",
+      "progress_pct": 90,
+      "recommended_bot": "bot_modelagem",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "high"
+    }
+  ]
+}

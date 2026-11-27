@@ -1,0 +1,20 @@
+{
+  "analyst_slug": "guilherme.pandur",
+  "area": "Infraestrutura GCP, DevOps & Owners",
+  "squad": "Squad DevOps",
+  "synced_at": "2026-11-27T20:24:56.484124+00:00",
+  "source": "baseline-catalog-offline",
+  "demands": [
+    {
+      "key": "PTI-1027",
+      "epic_key": "PTI-1027",
+      "title": "Hardening Terraform IAM WIF & Monitoramento Disco Dados VM",
+      "status": "Em andamento",
+      "priority": "P1",
+      "progress_pct": 80,
+      "recommended_bot": "bot_infra",
+      "recommended_llm": "gemini-hydrogen",
+      "recommended_effort": "high"
+    }
+  ]
+}
