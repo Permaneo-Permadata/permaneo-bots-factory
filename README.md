@@ -50,3 +50,12 @@ python MAIN/scripts/register_bot.py --name BOT_NOVO_SQUAD --type specialized --o
 ```
 
 O orquestrador `MAIN` valida o schema contra `MAIN/aux/schemas/bot.schema.json` e cria a árvore padronizada com `bot.yaml`, `SOUL.md`, `AGENTS.md`, `skills/`, `memories/`, `aux/` e `scripts/`.
+
+---
+
+## 👥 Onboarding do Time (Para Pares)
+
+Qualquer analista ou engenheiro pode configurar o ambiente completo em 3 minutos:
+1. Clone o repositório e execute `.\automation\ps1\install_team_setup.ps1 -AnalystSlug "<seu_slug>"`
+2. Cole o conteúdo gerado em `global_instructions/MY_USER_RULES.md` nas suas Global Rules do Antigravity.
+3. Veja o passo a passo completo em [`docs/ONBOARDING_TIME.md`](docs/ONBOARDING_TIME.md).

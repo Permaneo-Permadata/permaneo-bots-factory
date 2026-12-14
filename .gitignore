@@ -30,3 +30,6 @@ service_account*.json
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Configuracao local gerada por analista
+global_instructions/MY_USER_RULES.md
