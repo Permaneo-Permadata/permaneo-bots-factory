@@ -1,1 +1,1 @@
-"""Motor de automacao deterministica N0-First da Permaneo Bots Factory v2.0."""
+"""Motor de automacao deterministica N0-First e Dual-Plane v3.0 da Permaneo Bots Factory."""

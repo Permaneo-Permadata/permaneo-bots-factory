@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "DecisionPacket",
-  "description": "Pacote compacto gerado por automacao N0 para tomada de decisao agêntica (N1-N5)",
+  "description": "Pacote compacto gerado por automacao N0 para tomada de decisao agêntica (Dual-Plane v3.0)",
   "type": "object",
   "required": [
     "schema_version",
@@ -14,6 +14,7 @@
   ],
   "properties": {
     "schema_version": { "type": "string", "const": "2.0.0" },
+    "engine_version": { "type": "string" },
     "generated_at": { "type": "string" },
     "analyst_slug": { "type": "string" },
     "recommended_decision": {
@@ -28,7 +29,9 @@
         "total_stages": { "type": "integer", "minimum": 1 },
         "passed": { "type": "integer", "minimum": 0 },
         "failed": { "type": "integer", "minimum": 0 },
-        "duration_ms": { "type": "number", "minimum": 0 }
+        "duration_ms": { "type": "number", "minimum": 0 },
+        "wall_clock_ms": { "type": "number", "minimum": 0 },
+        "waves_executed": { "type": "integer", "minimum": 0 }
       }
     },
     "stages": {
@@ -38,6 +41,7 @@
         "required": ["id", "status", "executor", "duration_ms"],
         "properties": {
           "id": { "type": "string" },
+          "wave": { "type": "integer", "minimum": 1 },
           "status": { "type": "string", "enum": ["PASS", "FAIL", "SKIPPED"] },
           "executor": { "type": "string" },
           "duration_ms": { "type": "number" },
@@ -51,8 +55,24 @@
       "properties": {
         "bot": { "type": "string" },
         "subagent": { "type": "string" },
-        "llm": { "type": "string", "enum": ["local-python", "gemini-flash", "gemini-hydrogen", "gemini-neon"] },
-        "effort": { "type": "string", "enum": ["none", "minimal", "low", "medium", "high"] }
+        "llm": {
+          "type": "string",
+          "enum": [
+            "local-python",
+            "gemini-flash",
+            "gemini-hydrogen",
+            "gemini-neon",
+            "gemini-3.8-flash",
+            "gemini-4-hydrogen",
+            "orchestrator-gemini-4-argon",
+            "orchestrator-gemini-4-carbon",
+            "orchestrator-gemini-4-neon"
+          ]
+        },
+        "effort": {
+          "type": "string",
+          "enum": ["none", "minimal", "low", "medium", "high", "extra"]
+        }
       }
     }
   }

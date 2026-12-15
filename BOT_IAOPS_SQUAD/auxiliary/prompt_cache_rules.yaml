@@ -1,0 +1,20 @@
+version: "3.0.0"
+policy_id: "IAOPS-PROMPT-CACHE-AND-EVALS"
+
+context_slicing:
+  max_tokens_per_slice: 900
+  chars_per_token_estimate: 4
+  overflow_action: "split_or_reject"
+
+prefix_anchoring:
+  require_immutable_prefix: true
+  forbid_dynamic_timestamps_in_prefix: true
+  forbid_user_variables_in_prefix: true
+  min_cache_hit_ratio_target: 0.75
+
+evals_thresholds:
+  min_accuracy_score: 0.92
+  max_hallucination_rate: 0.02
+  min_n0_autonomy_ratio: 0.40
+  max_p95_latency_ms: 2200
+  require_ast_validation_for_python: true

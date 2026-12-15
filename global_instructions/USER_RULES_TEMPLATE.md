@@ -1,4 +1,4 @@
-# REGRAS GLOBAIS DE ENGENHARIA DE PROMPTS E PROJETOS (PERMANEO OS)
+# REGRAS GLOBAIS DE ENGENHARIA DE PROMPTS E PROJETOS (PERMANEO OS v3.0)
 
 ---
 
@@ -39,14 +39,23 @@ Sempre que o usuário pontuar:
 
 ---
 
-## 3. Regra Global de Orquestração de Projetos, Bots & Delivery (Permaneo OS)
+## 3. Regra Global de Orquestração `DEC-006 Dual-Plane` (Permaneo OS v3.0)
 
-Sempre que o usuário iniciar um novo projeto, enviar um card/épico, ou pedir para acionar os bots/squads da Permaneo em **qualquer sessão ou diretório**, carregue obrigatoriamente a skill global `permaneo-bots-orchestrator` (`{{USER_SKILLS_PATH}}\permaneo-bots-orchestrator\SKILL.md`) e siga a máquina de estados abaixo sem pular nenhum Gate:
+Sempre que o usuário iniciar um novo projeto, enviar um card/épico, ou pedir para acionar os bots/squads da Permaneo em **qualquer sessão ou diretório**, carregue obrigatoriamente a skill global `permaneo-bots-orchestrator` (`{{USER_SKILLS_PATH}}\permaneo-bots-orchestrator\SKILL.md`) e siga a máquina de estados e a matriz **DEC-006 Dual-Plane** abaixo:
 
-1. **Recebimento & Meta-Prompt v2.0:** Recebe projeto/card/épico e passa pelo Meta-Prompt v2.0.
-2. **Escopo, Blueprint & Delegação:** Planeja o escopo, Blueprint (7 Ambientes) e define exatamente quais Squads (`DevOps`, `DataOps`, `IAOps & MLOps`), Bots, Subagents e LLMs/efforts (`N0` `local-python`, `N1/N2` `gemini-flash`, `N3/N4` `gemini-hydrogen`, `N5` `gemini-neon` / `Orchestrator`) atuarão em cada etapa.
+### Matriz `DEC-006 Dual-Plane` (Control Plane vs. Execution Plane)
+- **Bypass Anti-Over-Orchestration (`engine/orchestrator_router.py`):** Demandas determinísticas vão direto para **N0 (`local-python`)**; tarefas simples/atômicas vão direto para **`gemini-3.8-flash`** (`N1/N2`) ou **`gemini-4-hydrogen`** (`N3/N4`) sem acionar Control Plane.
+- **Control Plane:**
+  - **`L0` `orchestrator-gemini-4-neon` (`high`/`extra`):** Blueprint 7 Ambientes, Meta-Prompt v2.0, Gates 1 & 2, coordenação cross-squad (`BOT MAIN`).
+  - **`L1` `orchestrator-gemini-4-carbon` (`medium`/`high`/`extra`):** Orquestração tática intra-squad (`BOT_DEVOPS_SQUAD`, `BOT_DATA_SQUAD`, `BOT_IAOPS_SQUAD`, `BOT_COMERCIAL_SQUAD`).
+  - **`L2` `orchestrator-gemini-4-argon` (`low`/`medium`):** Micro-orquestração, triagem e despacho rápido de sub-workflows.
+- **Execution Plane:** `N0` `local-python` (0 tokens) · `N1/N2` `gemini-3.8-flash` · `N3/N4` `gemini-4-hydrogen` (Context Slices `<= 900` tokens).
+
+### Máquina de Estados (7 Passos)
+1. **Recebimento & Meta-Prompt v2.0:** Recebe projeto/card/épico, avalia bypass (`engine/orchestrator_router.py`) ou passa pelo Meta-Prompt v2.0.
+2. **Escopo, Blueprint & Delegação:** Planeja o escopo, Blueprint (7 Ambientes) e define exatamente quais Squads (`DevOps`, `DataOps`, `IAOps & MLOps`, `Comercial`), Bots Físicos, Subagents e modelos (`L0–L2` + `N0/Flash/Hydrogen`) atuarão em cada etapa.
 3. **GATE 1 — Confirmação do Escopo (Obrigatório):** Pede confirmação ao usuário se está adequado ou se precisa reescrever.
-4. **Preparação de Squads & Paralelismo:** Ao confirmar, prepara todas as squads/bots e dispara os subagents aplicando **divisão e conquista com paralelismo máximo**.
+4. **Preparação de Squads & Paralelismo:** Ao confirmar, dispara os subagents em **paralelo** com Context Slices `<= 900` tokens e execução `N0` determinística em Python.
 5. **Unificação, QA, UX & Homologação:** Unifica os desenvolvimentos, passa por QA (`pytest`, `ruff`, contratos, AST, evals) e UX, homologa item a item contra a proposta aceita e refatora se necessário.
 6. **GATE 2 — Proposta e Aprovação de Deploy:** Propõe como deployar (Infra/Docker/CI/CD/Rollback). Se aprovado, executa o Deploy.
 7. **Observabilidade, Lineage & Entrega Final:** Cria/ativa observabilidade e data lineage, sincroniza Jira/Confluence/Plane/GitHub e finaliza a entrega.

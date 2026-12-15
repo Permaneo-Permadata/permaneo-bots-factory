@@ -1,19 +1,44 @@
-name: BOT_COMERCIAL_SQUAD
-version: 1.0.0
+bot_id: "BOT_COMERCIAL_SQUAD"
+name: "Permaneo Comercial Squad"
+version: "3.0.0"
+owner: "@vinipinheiro-permaneo"
+organization: "Permaneo-Permadata"
+plane: "hybrid"
+orchestrator_binding:
+  model: "orchestrator-gemini-4-argon"
+  default_effort: "low"
+  escalate_effort_to: "medium"
+  max_context_slice_tokens: 900
+engine: "gemini-3.8-flash"
+criticality: "N2"
+hyperparameter_profile: "P2_OPERATIONAL_AGENT"
+allowed_models:
+  - "local-python"
+  - "gemini-3.8-flash"
+  - "gemini-4-hydrogen"
+  - "orchestrator-gemini-4-argon"
+  - "orchestrator-gemini-4-carbon"
+  - "orchestrator-gemini-4-neon"
+anti_jobs:
+  - "Oferecer descontos fora da tabela autorizada em auxiliary/pricing_tables.json."
+  - "Discutir valores ou propostas financeiras antes de isolar dor, decisor e momento de compra."
+  - "Finalizar mensagens comerciais com CTAs abertos e dispersivos."
+  - "Calcular CAC, LTV ou Payback via LLM em vez de scripts/calculate_cac_ltv.py (N0)."
+status: "active"
+role: "Squad Comercial Permaneo: Aquisição, Conversão, Retenção, Churn e Sales Engineering"
+responsibilities:
+  - "Qualificar leads, produzir copy de aquisição e conduzir cadências DEF/CST."
+  - "Calcular métricas determinísticas de CAC, LTV e Payback em N0 antes de propostas."
+  - "Monitorar conversões Hotmart, carrinhos abandonados e prevenção de churn."
+  - "Traduzir demandas comerciais em propostas técnicas e demos sob medida."
 description: "Squad Comercial Permaneo: Aquisicao, Conversao, Retencao, Churn e Sales Engineering"
 squad_type: commercial
-orchestrator: MAIN
-default_profile: P1
 routing:
   analysis: P1
   copywriting: P2
   objection_handling: P3
   deal_closing: P4
   strategy_churn: P4
-allowed_models:
-  - gemini-flash
-  - gemini-hydrogen
-  - gemini-neon
 subagents:
   - id: agent_acquisicao
     role: "Especialista em prospeccao ativa, copy e qualificacao de leads"

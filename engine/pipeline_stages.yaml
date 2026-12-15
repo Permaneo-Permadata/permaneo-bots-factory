@@ -1,55 +1,60 @@
 version: "2.0.0"
-name: "Permaneo N0-First Autonomous Pipeline"
-principle: "Scripts determinísticos N0 executam e validam cada etapa; agentes LLM (N1-N5) apenas tomam decisões sobre o decision_packet.json."
+engine_version: "3.0.0"
+name: "Permaneo N0-First Autonomous Pipeline (Parallel Waves)"
+principle: "Scripts determinísticos N0 executam em ondas concorrentes; agentes LLM apenas decidem sobre o decision_packet.json."
 
 stages:
   - id: "S1_LINT_QUALITY"
     name: "Qualidade Sintática & Linting"
+    wave: 1
     executor: "N0"
     command: ["python", "-m", "ruff", "check", "."]
     decision_on_fail:
       target_bot: "bot_ci_cd"
       subagent: "sub-ci-quality"
-      llm: "gemini-flash"
+      llm: "gemini-3.8-flash"
       effort: "low"
       action: "CORRIGIR"
     timeout_seconds: 30
 
-  - id: "S2_INTEGRITY_TESTS"
-    name: "Testes de Integridade, Contratos & Engine"
-    executor: "N0"
-    command: ["python", "-m", "pytest", "tests/", "-q"]
-    decision_on_fail:
-      target_bot: "bot_evals_qa"
-      subagent: "sub-guardrail-ast"
-      llm: "gemini-hydrogen"
-      effort: "medium"
-      action: "CORRIGIR"
-    timeout_seconds: 60
-
   - id: "S3_SYNC_ANALYSTS"
     name: "Sincronização de Demandas por Analista (Plane / Jira Interno)"
+    wave: 1
     executor: "N0"
     command: ["python", "engine/sync_analysts_from_plane.py", "--mode", "auto"]
     decision_on_fail:
       target_bot: "bot_itsm_docs"
       subagent: "sub-jira-plane-sync"
-      llm: "gemini-flash"
+      llm: "gemini-3.8-flash"
       effort: "minimal"
       action: "ESCALAR"
     timeout_seconds: 30
 
   - id: "S4_CONTEXT_PACK"
     name: "Geração de Pacote Enxuto de Contexto (Token Saver)"
+    wave: 2
     executor: "N0"
     command: ["python", "engine/context_pack.py"]
     decision_on_fail:
       target_bot: "bot_finops_routing"
       subagent: "sub-token-optimizer"
-      llm: "gemini-flash"
+      llm: "gemini-3.8-flash"
       effort: "low"
       action: "CORRIGIR"
     timeout_seconds: 20
+
+  - id: "S2_INTEGRITY_TESTS"
+    name: "Testes de Integridade, Contratos & Engine"
+    wave: 2
+    executor: "N0"
+    command: ["python", "-m", "pytest", "tests/", "-q"]
+    decision_on_fail:
+      target_bot: "bot_evals_qa"
+      subagent: "sub-guardrail-ast"
+      llm: "gemini-4-hydrogen"
+      effort: "medium"
+      action: "CORRIGIR"
+    timeout_seconds: 60
 
 thresholds:
   min_n0_autonomy_pct: 50.0

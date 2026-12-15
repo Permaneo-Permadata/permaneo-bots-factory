@@ -1,40 +1,180 @@
-version: 1
-matrix_name: "Permaneo Bots Routing Matrix"
+version: 3
+matrix_name: "Permaneo Bots Dual-Plane Routing Matrix"
+architecture_decision: "DEC-006 — Orchestrator-Native Dual-Plane"
 primary_provider: "google-gemini"
+
+finops_targets:
+  n0_deterministic:
+    target: ">= 45%"
+    min_share_pct: 45
+    plane: "execution"
+    engine: "local-python"
+    rationale: "Scripts locais, AST, schemas e cálculos absorvem >= 45% das execuções a 0 tokens."
+  flash_execution:
+    target: "~25%"
+    target_share_pct: 25
+    plane: "execution"
+    engine: "gemini-3.8-flash"
+    rationale: "Triagem N1 (minimal) e execução operacional N2 (low) com alta velocidade."
+  hydrogen_execution:
+    target: "~20%"
+    target_share_pct: 20
+    plane: "execution"
+    engine: "gemini-4-hydrogen"
+    rationale: "Raciocínio analítico N3 (medium) e engenharia pesada N4 (high) de dados/infra/IA."
+  control_plane_orchestrators:
+    target: "<= 10%"
+    max_share_pct: 10
+    plane: "control"
+    engines:
+      - "orchestrator-gemini-4-argon"
+      - "orchestrator-gemini-4-carbon"
+      - "orchestrator-gemini-4-neon"
+    max_context_slice_tokens: 900
+    rationale: "Orquestradores puros operam apenas sobre decision_packet/context_slice <= 900 tokens."
+
+antigravity_subagent_model:
+  flash_lite:
+    criticality_levels: ["N0", "N1"]
+    gemini_models: ["local-python", "gemini-3.8-flash"]
+    effort_range: ["none", "minimal"]
+    usage: "Tarefas triviais, triagem de alto volume, extração simples e wrappers de scripts N0."
+  flash:
+    criticality_levels: ["N2"]
+    orchestrator_tiers: ["L2_TACTICAL"]
+    gemini_models: ["gemini-3.8-flash", "orchestrator-gemini-4-argon"]
+    effort_range: ["low", "medium"]
+    usage: "Agentes operacionais N2 e orquestração tática L2 de squads comerciais/atendimento."
+  inherit:
+    criticality_levels: ["N3", "N4"]
+    orchestrator_tiers: ["L1_ENGINEERING_QA"]
+    gemini_models: ["gemini-4-hydrogen", "orchestrator-gemini-4-carbon"]
+    effort_range: ["medium", "high"]
+    usage: "Padrão para subagentes de engenharia, modelagem dbt, IaC, QA e orquestração L1."
+  pro:
+    criticality_levels: ["N4", "N5"]
+    orchestrator_tiers: ["L0_MASTER"]
+    gemini_models: ["gemini-4-carbon", "gemini-4-neon", "orchestrator-gemini-4-neon"]
+    effort_range: ["high", "extra"]
+    usage: "Arquitetura crítica, arbitragem multi-squad L0, red-teaming complexo e escalonamento."
 
 levels:
   - level: "N0"
-    engine: "local_script_0_tokens"
+    plane: "execution"
+    engine: "local-python"
+    legacy_engine: "local_script_0_tokens"
     profile: "P0_DETERMINISTIC_SCRIPT"
-    description: "Regras estáticas, validações de schema, renderização de templates e sanitização regex."
-    fallback: null
+    effort: "none"
+    antigravity_subagent_model: "flash_lite"
+    finops_target: ">= 45%"
+    description: "Regras estáticas, validações JSON Schema/YAML/AST, cálculos e context_pack a 0 tokens."
+    fallback: "N1"
 
   - level: "N1"
-    engine: "gemini-flash"
+    plane: "execution"
+    engine: "gemini-3.8-flash"
+    legacy_engine: "gemini-flash"
     profile: "P1_FAST_CLASSIFICATION"
-    description: "Extração de texto, parsing de logs, formatação simples e roteamento inicial de mensagens."
+    effort: "minimal"
+    antigravity_subagent_model: "flash_lite"
+    finops_target: "~25% (agregado Flash N1+N2)"
+    description: "Extração de texto, parsing de logs, formatação simples e classificação rápida."
     fallback: "N2"
 
   - level: "N2"
-    engine: "gemini-flash"
+    plane: "execution"
+    engine: "gemini-3.8-flash"
+    legacy_engine: "gemini-flash"
     profile: "P2_OPERATIONAL_AGENT"
-    description: "Execução operacional dos squads: consultas analíticas, respostas ao usuário e suporte."
+    effort: "low"
+    antigravity_subagent_model: "flash"
+    finops_target: "~25% (agregado Flash N1+N2)"
+    description: "Execução operacional dos squads: consultas SQL, suporte comercial, docs e sync."
     fallback: "N3"
 
   - level: "N3"
-    engine: "gemini-hydrogen"
+    plane: "execution"
+    engine: "gemini-4-hydrogen"
+    legacy_engine: "gemini-hydrogen"
     profile: "P3_ANALYTICAL_REASONING"
-    description: "Análise de churn, diagnósticos de anomalias em pipelines e geração de testes."
+    effort: "medium"
+    antigravity_subagent_model: "inherit"
+    finops_target: "~20% (agregado Hydrogen N3+N4)"
+    description: "Análise de churn, diagnóstico de anomalias em pipelines, testes e code review."
     fallback: "N4"
 
   - level: "N4"
-    engine: "gemini-hydrogen"
+    plane: "execution"
+    engine: "gemini-4-hydrogen"
+    legacy_engine: "gemini-hydrogen"
     profile: "P4_DEEP_ENGINEERING"
-    description: "Engenharia de dados pesada, reconciliações financeiras Hotmart e otimização dbt."
+    effort: "high"
+    antigravity_subagent_model: "inherit"
+    finops_target: "~20% (agregado Hydrogen N3+N4)"
+    description: "Engenharia pesada de dados/dbt, Terraform/IaC, RAG/evals e reconciliação financeira."
     fallback: "N5"
 
   - level: "N5"
-    engine: "gemini-neon"
+    plane: "control"
+    engine: "orchestrator-gemini-4-neon"
+    legacy_engine: "gemini-neon"
     profile: "P5_BLUEPRINT_ORCHESTRATION"
-    description: "Arquiteto-chefe MAIN: blueprint dos 7 ambientes, criação de bots, squads e auditoria sistêmica."
+    effort: "high"
+    antigravity_subagent_model: "pro"
+    finops_target: "<= 10% (agregado Control Plane)"
+    description: "Arquiteto-chefe MAIN (L0): blueprint dos 7 ambientes, criação de bots e governança."
     fallback: null
+
+control_plane_orchestrators:
+  L2_TACTICAL:
+    tier: "L2_TACTICAL"
+    plane: "control"
+    model: "orchestrator-gemini-4-argon"
+    profile: "P2_L2_TACTICAL_ORCHESTRATOR"
+    default_effort: "low"
+    escalate_effort_to: "medium"
+    max_context_slice_tokens: 900
+    antigravity_subagent_model: "flash"
+    finops_cap: "<= 10% (compartilhado no Plano de Controle)"
+    bound_squads:
+      - "BOT_COMERCIAL_SQUAD"
+    entry_criteria: >
+      Acionado na coordenação tática de fluxos comerciais, triagem de leads, conversão Hotmart e
+      retenção de alunos quando a decisão exige despacho rápido entre subagentes operacionais N1/N2.
+    escalates_to: "L1_ENGINEERING_QA"
+
+  L1_ENGINEERING_QA:
+    tier: "L1_ENGINEERING_QA"
+    plane: "control"
+    model: "orchestrator-gemini-4-carbon"
+    profile: "P4_L1_ENGINEERING_ORCHESTRATOR"
+    default_effort: "high"
+    escalate_effort_to: "extra"
+    max_context_slice_tokens: 900
+    antigravity_subagent_model: "inherit"
+    finops_cap: "<= 10% (compartilhado no Plano de Controle)"
+    bound_squads:
+      - "BOT_DEVOPS_SQUAD"
+      - "BOT_DATA_SQUAD"
+      - "BOT_IAOPS_SQUAD"
+    entry_criteria: >
+      Acionado para decompor épicos técnicos, coordenar subagentes de engenharia em paralelo,
+      arbitrar conflitos de contrato/schema e homologar Quality Gates de DevOps, DataOps e IAOps.
+    escalates_to: "L0_MASTER"
+
+  L0_MASTER:
+    tier: "L0_MASTER"
+    plane: "control"
+    model: "orchestrator-gemini-4-neon"
+    profile: "P5_BLUEPRINT_ORCHESTRATION"
+    default_effort: "high"
+    escalate_effort_to: "extra"
+    max_context_slice_tokens: 900
+    antigravity_subagent_model: "pro"
+    finops_cap: "<= 10% (compartilhado no Plano de Controle)"
+    bound_squads:
+      - "MAIN"
+    entry_criteria: >
+      Acionado exclusivamente no topo da fábrica (MAIN) para estruturar o Blueprint dos 7 Ambientes,
+      aprovar escopo/deploy (Gates 1 e 2), instanciar novos bots e arbitrar decisões multi-squad.
+    escalates_to: "HITL_HUMAN"

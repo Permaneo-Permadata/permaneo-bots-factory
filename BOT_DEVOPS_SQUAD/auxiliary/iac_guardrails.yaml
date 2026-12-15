@@ -1,0 +1,40 @@
+version: "3.0.0"
+policy_id: "DEVOPS-IAC-GUARDRAILS"
+enforcement: "blocking"
+
+terraform:
+  require_remote_state: true
+  require_required_version: true
+  required_labels:
+    - "environment"
+    - "owner"
+    - "cost_center"
+  forbidden_cidrs:
+    - "0.0.0.0/0"
+
+docker:
+  require_non_root_user: true
+  forbid_latest_tag: true
+  prefer_multistage: true
+
+cloud_run:
+  require_ingress_restriction_for_internal: true
+  require_service_account: true
+  max_concurrency_default: 80
+
+iam_and_wif:
+  require_wif_for_ci: true
+  forbidden_roles:
+    - "roles/owner"
+    - "roles/editor"
+  forbid_static_sa_keys: true
+
+pol_segredos:
+  forbid_hardcoded_secrets: true
+  secret_patterns:
+    - "AIza[0-9A-Za-z_-]{35}"
+    - "ghp_[0-9A-Za-z]{36}"
+    - "sk-[0-9A-Za-z]{20,}"
+    - "BEGIN PRIVATE KEY"
+    - "password\\s*="
+    - "api_key\\s*="

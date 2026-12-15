@@ -1,0 +1,26 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-14T21:00:00Z",
+  "environments": {
+    "dev": {
+      "gcp_project": "permadata-dev",
+      "region": "southamerica-east1",
+      "deploy_mode": "auto_on_merge",
+      "slo_availability_target": 0.99
+    },
+    "staging": {
+      "gcp_project": "permadata-staging",
+      "region": "southamerica-east1",
+      "deploy_mode": "ci_gate_required",
+      "slo_availability_target": 0.995
+    },
+    "prod": {
+      "gcp_project": "permadata-prod-488619",
+      "region": "southamerica-east1",
+      "deploy_mode": "manual_gate_and_wif",
+      "slo_availability_target": 0.999,
+      "p95_latency_ms_target": 450,
+      "error_budget_monthly_minutes": 43.2
+    }
+  }
+}

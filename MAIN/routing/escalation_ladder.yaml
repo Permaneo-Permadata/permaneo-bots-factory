@@ -1,9 +1,54 @@
-version: 1
+version: 3
+architecture: "DEC-006 Dual-Plane Escalation Ladder"
 max_attempts: 3
 stop_on_repeated_error: true
 identical_error_threshold: 2
 
+ladder:
+  - rung: 0
+    id: "STEP_0_N0_DETERMINISTIC_BYPASS"
+    name: "Bypass Determinístico N0 (Zero-Token)"
+    plane: "execution"
+    condition: "Tarefa determinística (schema JSON/YAML, AST, regex, cálculo, sync ou catálogo)."
+    action: "Desviar imediatamente para local-python (effort: none) sem invocar LLM."
+    target_model: "local-python"
+    effort_progression: ["none"]
+
+  - rung: 1
+    id: "STEP_1_INTRA_MODEL_EFFORT_ESCALATION"
+    name: "Escalonamento de Effort no Mesmo Modelo"
+    plane: "both"
+    condition: "Falha de qualidade, validação de contrato ou raciocínio incompleto na 1ª tentativa."
+    action: "Manter o modelo atual e elevar progressivamente o reasoning effort antes de trocar de LLM."
+    effort_progression: ["minimal", "low", "medium", "high", "extra"]
+
+  - rung: 2
+    id: "STEP_2_DUAL_PLANE_MODEL_ESCALATION"
+    name: "Escalonamento Vertical Respeitando o Plano (Execução vs Controle)"
+    plane: "both"
+    condition: "Falha persistente após atingir o effort máximo permitido no modelo corrente."
+    action: "Promover para o modelo imediatamente superior dentro do mesmo plano operacional."
+    execution_plane_progression:
+      - "gemini-3.8-flash"
+      - "gemini-4-hydrogen"
+    control_plane_progression:
+      - "orchestrator-gemini-4-argon"
+      - "orchestrator-gemini-4-carbon"
+      - "orchestrator-gemini-4-neon"
+    max_control_context_slice_tokens: 900
+
+  - rung: 3
+    id: "STEP_3_CIRCUIT_BREAKER_HITL"
+    name: "Circuit-Breaker & Escalonamento Humano (HITL)"
+    plane: "both"
+    condition: "3 tentativas acumuladas sem sucesso OU 2 erros idênticos consecutivos."
+    action: "Interromper loop imediatamente (fail-high), anexar decision_packet e acionar HITL humano."
+    max_attempts: 3
+    identical_error_threshold: 2
+    escalation_target: "HITL_HUMAN_ENGINEER"
+
 strategy:
-  step_1: "Aumentar reasoning effort dentro do mesmo modelo (ex: minimal -> low -> medium -> high)."
-  step_2: "Apenas se o esforço máximo falhar, escalar para o modelo imediatamente superior na matriz."
-  step_3: "Se persistir erro após 3 tentativas com modelos superiores, acionar circuito de fail-high e notificar engenheiro humano."
+  step_0: "Bypass N0 imediato via local-python (0 tokens) sempre que a regra ou validação for determinística."
+  step_1: "Escalar effort no mesmo modelo (minimal -> low -> medium -> high -> extra)."
+  step_2: "Escalar modelo no Plano de Execução (gemini-3.8-flash -> gemini-4-hydrogen) ou no Plano de Controle (orchestrator-gemini-4-argon -> orchestrator-gemini-4-carbon -> orchestrator-gemini-4-neon)."
+  step_3: "Circuit-breaker estrito em 3 tentativas totais ou 2 erros idênticos consecutivos -> congelar execução e notificar HITL humano."

@@ -1,0 +1,17 @@
+{
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-14T21:00:00Z",
+  "baseline_metrics": {
+    "p50_latency_ms": 680,
+    "p95_latency_ms": 1850,
+    "prefix_cache_hit_rate": 0.82,
+    "n0_autonomy_ratio": 0.48,
+    "evals_pass_rate": 0.95,
+    "avg_slice_tokens": 640
+  },
+  "escalation_policy": {
+    "default_orchestrator": "orchestrator-gemini-4-carbon",
+    "neon_escalation_role": "sub-prompt-architect",
+    "neon_max_share_of_calls": 0.05
+  }
+}

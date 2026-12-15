@@ -1,24 +1,35 @@
 bot_id: "BOT_DATA_SQUAD"
 name: "Permaneo Data Squad"
-version: "1.0.0"
+version: "3.0.0"
 owner: "@vinipinheiro-permaneo"
 organization: "Permaneo-Permadata"
-engine: "gemini-hydrogen"
+plane: "hybrid"
+orchestrator_binding:
+  model: "orchestrator-gemini-4-carbon"
+  default_effort: "medium"
+  escalate_effort_to: "high"
+  max_context_slice_tokens: 900
+engine: "gemini-4-hydrogen"
 criticality: "N4"
 hyperparameter_profile: "P4_DEEP_ENGINEERING"
 allowed_models:
-  - "gemini-hydrogen"
-  - "gemini-flash"
-  - "gemini-neon"
+  - "local-python"
+  - "gemini-3.8-flash"
+  - "gemini-4-hydrogen"
+  - "orchestrator-gemini-4-argon"
+  - "orchestrator-gemini-4-carbon"
+  - "orchestrator-gemini-4-neon"
+anti_jobs:
+  - "Executar consultas exploratórias no BigQuery sem dry_run_bq.py prévio."
+  - "Executar DDL/DML destrutivos (DROP, TRUNCATE) sem gate humano formal."
+  - "Misturar datasets _dev ou _teste com produção (permadata-prod-488619)."
 status: "active"
 role: "Integrated Data Architecture & Engineering Squad"
-
 responsibilities:
   - "Modelagem dimensional de dados no BigQuery (Star Schema / Kimball)."
   - "Desenvolvimento e governança de modelos dbt (dbt_project)."
-  - "Operação e monitoramento de pipelines Airflow e Cloud Functions."
-  - "Integração analítica com Data Science e AI Engineering via iaops_nucleo."
-
+  - "Operação e monitoramento de pipelines Airflow, Cloud Functions e streaming."
+  - "Integração analítica com Data Science e AI Engineering via BOT_IAOPS_SQUAD."
 squad_roles:
   - role: "Data Architect"
     focus: "Modelagem dimensional, schemas canônicos e contratos de dados."

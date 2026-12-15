@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "BotManifest",
+  "description": "JSON Schema v3.0 Dual-Plane para manifestos bot.yaml da Fabrica Permaneo.",
   "type": "object",
   "required": [
     "bot_id",
@@ -8,36 +9,169 @@
     "version",
     "owner",
     "organization",
+    "plane",
+    "orchestrator_binding",
     "engine",
     "criticality",
     "hyperparameter_profile",
+    "allowed_models",
+    "anti_jobs",
     "status",
     "role",
     "responsibilities"
   ],
   "properties": {
-    "bot_id": { "type": "string" },
-    "name": { "type": "string" },
-    "version": { "type": "string" },
-    "owner": { "type": "string" },
-    "organization": { "type": "string" },
+    "bot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "organization": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plane": {
+      "type": "string",
+      "enum": [
+        "control",
+        "execution",
+        "hybrid"
+      ]
+    },
+    "orchestrator_binding": {
+      "type": "object",
+      "required": [
+        "model",
+        "default_effort",
+        "escalate_effort_to",
+        "max_context_slice_tokens"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "enum": [
+            "orchestrator-gemini-4-argon",
+            "orchestrator-gemini-4-carbon",
+            "orchestrator-gemini-4-neon"
+          ]
+        },
+        "default_effort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "extra"
+          ]
+        },
+        "escalate_effort_to": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "extra"
+          ]
+        },
+        "max_context_slice_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
     "engine": {
       "type": "string",
-      "enum": ["gemini-flash", "gemini-hydrogen", "gemini-neon", "local_script_0_tokens"]
+      "enum": [
+        "local-python",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "orchestrator-gemini-4-argon",
+        "orchestrator-gemini-4-carbon",
+        "orchestrator-gemini-4-neon",
+        "gemini-flash",
+        "gemini-hydrogen",
+        "gemini-neon",
+        "local_script_0_tokens"
+      ]
     },
     "criticality": {
       "type": "string",
-      "enum": ["N0", "N1", "N2", "N3", "N4", "N5"]
+      "enum": [
+        "N0",
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5"
+      ]
     },
-    "hyperparameter_profile": { "type": "string" },
+    "hyperparameter_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allowed_models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "local-python",
+          "gemini-3.8-flash",
+          "gemini-4-hydrogen",
+          "gemini-4-carbon",
+          "gemini-4-neon",
+          "orchestrator-gemini-4-argon",
+          "orchestrator-gemini-4-carbon",
+          "orchestrator-gemini-4-neon",
+          "gemini-flash",
+          "gemini-hydrogen",
+          "gemini-neon",
+          "local_script_0_tokens"
+        ]
+      }
+    },
+    "anti_jobs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "status": {
       "type": "string",
-      "enum": ["active", "in_design", "deprecated"]
+      "enum": [
+        "active",
+        "in_design",
+        "deprecated"
+      ]
     },
-    "role": { "type": "string" },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
     "responsibilities": {
       "type": "array",
-      "items": { "type": "string" }
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
-  }
+  },
+  "additionalProperties": true
 }

@@ -33,3 +33,4 @@ Thumbs.db
 
 # Configuracao local gerada por analista
 global_instructions/MY_USER_RULES.md
+engine/decision_packet.json

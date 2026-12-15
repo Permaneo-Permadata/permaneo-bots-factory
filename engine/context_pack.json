@@ -1,6 +1,77 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-11-27T20:24:56.720473+00:00",
+  "engine_version": "3.0.0",
+  "orchestrator_architecture": "v3.0-dual-plane",
+  "generated_at": "2026-12-14T21:22:14.144988+00:00",
+  "dual_plane_routing": {
+    "architecture": "v3.0-dual-plane",
+    "anti_over_orchestration": {
+      "enabled": true,
+      "max_slice_tokens": 900,
+      "direct_bypass_rule": "files_changed<=1 and single_squad and not force_regulated"
+    },
+    "control_plane": {
+      "Neon": {
+        "plane_id": "control_l0_neon",
+        "model": "orchestrator-gemini-4-neon",
+        "efforts": [
+          "high",
+          "extra"
+        ],
+        "focus": "Blueprint 7 Ambientes, epicos multi-squad (>=3) e seguranca critica"
+      },
+      "Carbon": {
+        "plane_id": "control_l1_carbon",
+        "model": "orchestrator-gemini-4-carbon",
+        "efforts": [
+          "medium",
+          "high"
+        ],
+        "focus": "Engenharia multi-arquivo DevOps/DataOps/IAOps, refactor e Join Gate QA"
+      },
+      "Argon": {
+        "plane_id": "control_l2_argon",
+        "model": "orchestrator-gemini-4-argon",
+        "efforts": [
+          "low",
+          "medium"
+        ],
+        "focus": "Comercial, ITSM, sync Plane/Jira, copy e demandas taticas simples"
+      }
+    },
+    "execution_plane": {
+      "local-python": {
+        "tier": "N0",
+        "efforts": [
+          "none"
+        ],
+        "focus": "Scripts deterministicos 0-token, lint, schemas, dry-run e metricas"
+      },
+      "gemini-3.8-flash": {
+        "tier": "FastWorker",
+        "antigravity_subagents": [
+          "flash_lite",
+          "flash"
+        ],
+        "efforts": [
+          "low",
+          "medium"
+        ],
+        "focus": "Execucao direta single-file, copy comercial, triagem e sync leve"
+      },
+      "gemini-4-hydrogen": {
+        "tier": "DeepWorker",
+        "antigravity_subagents": [
+          "inherit"
+        ],
+        "efforts": [
+          "medium",
+          "high"
+        ],
+        "focus": "Engenharia profunda Terraform, dbt/BigQuery, RAG, codigo e evals"
+      }
+    }
+  },
   "squads": {
     "Squad DevOps": {
       "doc": "DevOps.md",

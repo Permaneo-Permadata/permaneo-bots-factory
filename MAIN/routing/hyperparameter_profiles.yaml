@@ -1,60 +1,114 @@
-version: 1
+version: 3
+
 allowed_models:
-  - gemini-flash
-  - gemini-hydrogen
-  - gemini-neon
+  - local-python
+  - gemini-3.8-flash
+  - gemini-4-hydrogen
+  - gemini-4-carbon
+  - gemini-4-neon
+  - orchestrator-gemini-4-argon
+  - orchestrator-gemini-4-carbon
+  - orchestrator-gemini-4-neon
+
+legacy_aliases:
+  gemini-flash: gemini-3.8-flash
+  gemini-hydrogen: gemini-4-hydrogen
+  gemini-neon: orchestrator-gemini-4-neon
+  local_script_0_tokens: local-python
 
 allowed_efforts:
+  - none
   - minimal
   - low
   - medium
   - high
+  - extra
 
 profiles:
   P0_DETERMINISTIC_SCRIPT:
+    plane: execution
     model: null
     effort: null
     temperature: 0.0
     top_p: 1.0
     max_output_tokens: null
-    description: "Execução determinística local via Python/Bash. Custo zero de tokens."
+    max_context_slice_tokens: null
+    prompt_cache_prefix_anchoring: false
+    description: "Execução determinística local via Python/AST/CLI (N0). Zero consumo de tokens."
 
   P1_FAST_CLASSIFICATION:
-    model: gemini-flash
+    plane: execution
+    model: gemini-3.8-flash
     effort: minimal
     temperature: 0.1
     top_p: 0.8
     max_output_tokens: 1024
-    description: "Triagem rápida, extração de entidades e categorização de chamados."
+    max_context_slice_tokens: 2048
+    prompt_cache_prefix_anchoring: true
+    description: "Triagem rápida, extração de entidades, parsing de logs e categorização inicial."
 
   P2_OPERATIONAL_AGENT:
-    model: gemini-flash
+    plane: execution
+    model: gemini-3.8-flash
     effort: low
     temperature: 0.2
     top_p: 0.85
     max_output_tokens: 4096
-    description: "Agentes operacionais de atendimento, consultas SQL e geração de relatórios."
+    max_context_slice_tokens: 4096
+    prompt_cache_prefix_anchoring: true
+    description: "Agentes operacionais de atendimento, consultas SQL, docs e geração de relatórios."
+
+  P2_L2_TACTICAL_ORCHESTRATOR:
+    plane: control
+    model: orchestrator-gemini-4-argon
+    effort: low
+    temperature: 0.15
+    top_p: 0.85
+    max_output_tokens: 4096
+    max_context_slice_tokens: 900
+    prompt_cache_prefix_anchoring: true
+    description: "Orquestração tática L2 de squads comerciais e operacionais (slice <= 900 tokens)."
 
   P3_ANALYTICAL_REASONING:
-    model: gemini-hydrogen
+    plane: execution
+    model: gemini-4-hydrogen
     effort: medium
     temperature: 0.2
     top_p: 0.9
     max_output_tokens: 8192
-    description: "Raciocínio intermediário, modelagem analítica dbt e análise de anomalias."
+    max_context_slice_tokens: 8192
+    prompt_cache_prefix_anchoring: true
+    description: "Raciocínio intermediário, modelagem analítica dbt, diagnóstico de anomalias e QA."
 
   P4_DEEP_ENGINEERING:
-    model: gemini-hydrogen
+    plane: execution
+    model: gemini-4-hydrogen
     effort: high
     temperature: 0.1
     top_p: 0.95
     max_output_tokens: 8192
-    description: "Refatoração de pipelines, conciliação contábil/financeira e reconciliação de dados."
+    max_context_slice_tokens: 16384
+    prompt_cache_prefix_anchoring: true
+    description: "Engenharia profunda de código/dados, Terraform/IaC e reconciliação crítica."
+
+  P4_L1_ENGINEERING_ORCHESTRATOR:
+    plane: control
+    model: orchestrator-gemini-4-carbon
+    effort: high
+    temperature: 0.15
+    top_p: 0.9
+    max_output_tokens: 8192
+    max_context_slice_tokens: 900
+    prompt_cache_prefix_anchoring: true
+    description: "Orquestração técnica L1 de engenharia e QA (DevOps, DataOps, IAOps; slice <= 900)."
 
   P5_BLUEPRINT_ORCHESTRATION:
-    model: gemini-neon
+    plane: control
+    model: orchestrator-gemini-4-neon
     effort: high
     temperature: 0.15
     top_p: 0.95
     max_output_tokens: 16384
-    description: "Orquestração do bot MAIN: criação de bots, blueprints dos 7 ambientes e decomposição de squads."
+    max_context_slice_tokens: 900
+    prompt_cache_prefix_anchoring: true
+    description: "Orquestração mestre L0 (MAIN): blueprints dos 7 ambientes e governança global."

@@ -1,25 +1,49 @@
 {
-  "version": "1.0.0",
-  "last_updated": "2026-11-26T15:00:00Z",
+  "version": "3.0.0",
+  "last_updated": "2026-12-14T21:10:00Z",
   "bots": {
     "MAIN": {
       "name": "Permaneo Bot Orchestrator & Factory",
       "path": "MAIN",
-      "engine": "gemini-neon",
+      "plane": "control",
+      "engine": "orchestrator-gemini-4-neon",
+      "orchestrator": "orchestrator-gemini-4-neon",
       "criticality": "N5",
       "status": "active"
     },
+    "BOT_DEVOPS_SQUAD": {
+      "name": "Permaneo DevOps & SRE Squad",
+      "path": "BOT_DEVOPS_SQUAD",
+      "plane": "hybrid",
+      "engine": "gemini-4-hydrogen",
+      "orchestrator": "orchestrator-gemini-4-carbon",
+      "criticality": "N4",
+      "status": "active"
+    },
     "BOT_DATA_SQUAD": {
-      "name": "Permaneo Data Squad",
+      "name": "Permaneo DataOps & Analytics Squad",
       "path": "BOT_DATA_SQUAD",
-      "engine": "gemini-hydrogen",
+      "plane": "hybrid",
+      "engine": "gemini-4-hydrogen",
+      "orchestrator": "orchestrator-gemini-4-carbon",
+      "criticality": "N4",
+      "status": "active"
+    },
+    "BOT_IAOPS_SQUAD": {
+      "name": "Permaneo IAOps & MLOps Squad",
+      "path": "BOT_IAOPS_SQUAD",
+      "plane": "hybrid",
+      "engine": "gemini-4-hydrogen",
+      "orchestrator": "orchestrator-gemini-4-carbon",
       "criticality": "N4",
       "status": "active"
     },
     "BOT_COMERCIAL_SQUAD": {
-      "name": "Permaneo Commercial Squad",
+      "name": "Permaneo Commercial & Growth Squad",
       "path": "BOT_COMERCIAL_SQUAD",
-      "engine": "gemini-flash",
+      "plane": "hybrid",
+      "engine": "gemini-3.8-flash",
+      "orchestrator": "orchestrator-gemini-4-argon",
       "criticality": "N2",
       "status": "active"
     }

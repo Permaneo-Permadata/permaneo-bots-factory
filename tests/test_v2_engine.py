@@ -27,7 +27,10 @@ def test_global_instructions_and_catalog():
     with open(cat_path, "r", encoding="utf-8") as f:
         cat = yaml.safe_load(f)
     assert cat["orchestrator"]["id"] == "MAIN"
-    assert cat["orchestrator"]["llm"] == "gemini-neon"
+    assert cat["orchestrator"]["llm"] in {
+        "orchestrator-gemini-4-neon",
+        "gemini-neon",
+    }
     assert len(cat["squads"]) == 3
 
 
